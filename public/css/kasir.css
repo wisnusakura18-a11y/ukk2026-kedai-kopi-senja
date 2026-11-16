@@ -1,0 +1,484 @@
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'Poppins', sans-serif;
+}
+
+body {
+    background-color: #E8DFD8; /* Latar tengah krem lembut */
+    color: #3A2414;
+    height: 100vh;
+    overflow: hidden;
+}
+
+.pos-layout {
+    display: flex;
+    height: 100vh;
+    width: 100%;
+}
+
+/* ==================== 1. SIDEBAR KIRI ==================== */
+.sidebar {
+    width: 245px;
+    background-color: #D7C8BC;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 24px 0;
+    border-right: 1px solid rgba(58, 36, 20, 0.08);
+    flex-shrink: 0;
+}
+
+.brand-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 0 22px;
+    margin-bottom: 24px;
+}
+
+.brand-logo {
+    width: 100px;
+    height: auto;
+    object-fit: contain;
+}
+
+/* Kartu Profil Kasir */
+.cashier-card {
+    background-color: #E6DDD6;
+    margin: 0 16px 28px;
+    padding: 12px 14px;
+    border-radius: 8px;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.04);
+}
+
+.cashier-name {
+    font-size: 13px;
+    font-weight: 600;
+    color: #3A2414;
+}
+
+.cashier-role {
+    font-size: 10px;
+    color: #8C7D72;
+    margin-top: 2px;
+}
+
+/* Navigasi Sidebar */
+.sidebar-nav {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding-right: 16px;
+}
+
+.nav-item {
+    text-decoration: none;
+    color: #3A2414;
+    font-size: 12.5px;
+    font-weight: 500;
+    padding: 11px 22px;
+    border-top-right-radius: 20px;
+    border-bottom-right-radius: 20px;
+    transition: background-color 0.2s, color 0.2s;
+}
+
+.nav-item:hover {
+    background-color: rgba(114, 94, 81, 0.15);
+}
+
+.nav-item.active {
+    background-color: #725E51;
+    color: #FFFFFF;
+}
+
+/* Tombol Logout */
+.sidebar-footer {
+    padding: 0 16px;
+}
+
+.btn-logout {
+    width: 100%;
+    background-color: #D91E36;
+    color: #FFFFFF;
+    border: none;
+    border-radius: 8px;
+    padding: 11px 16px;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    cursor: pointer;
+    transition: background-color 0.2s;
+}
+
+.btn-logout:hover {
+    background-color: #B8172B;
+}
+
+/* ==================== 2. KONTEN TENGAH (MENU) ==================== */
+.main-content {
+    flex: 1;
+    padding: 36px 36px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+}
+
+.top-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    margin-bottom: 32px;
+}
+
+.search-box {
+    position: relative;
+    flex: 1;
+    max-width: 480px;
+}
+
+.search-box input {
+    width: 100%;
+    height: 38px;
+    background-color: #6B584C;
+    border: none;
+    border-radius: 20px;
+    padding: 0 40px 0 18px;
+    color: #FFFFFF;
+    font-size: 12.5px;
+    outline: none;
+}
+
+.search-box input::placeholder {
+    color: #D2C6BE;
+}
+
+.search-icon {
+    position: absolute;
+    right: 14px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: #E5DAD2;
+}
+
+.category-filters {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.filter-btn {
+    background-color: #FFFFFF;
+    color: #3A2414;
+    border: none;
+    border-radius: 8px;
+    padding: 8px 16px;
+    font-size: 12px;
+    font-weight: 500;
+    cursor: pointer;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.04);
+    transition: all 0.2s;
+}
+
+.filter-btn.active {
+    background-color: #462A13;
+    color: #FFFFFF;
+}
+
+/* Grid Kartu Menu */
+.menu-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 24px;
+}
+
+.menu-card {
+    background-color: #FFFFFF;
+    border-radius: 12px;
+    padding: 18px;
+    min-height: 175px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.04);
+}
+
+.menu-title {
+    font-size: 14px;
+    font-weight: 600;
+    color: #2B1A0E;
+}
+
+.menu-desc {
+    font-size: 11px;
+    color: #9E958F;
+    margin-top: 2px;
+}
+
+.menu-card-bottom {
+    margin-top: 28px;
+}
+
+.menu-price {
+    display: block;
+    font-size: 12.5px;
+    font-weight: 600;
+    color: #2B1A0E;
+    margin-bottom: 6px;
+}
+
+.btn-order {
+    width: 100%;
+    background-color: #B45335;
+    color: #FFFFFF;
+    border: none;
+    border-radius: 6px;
+    padding: 6px 0;
+    font-size: 10.5px;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+    cursor: pointer;
+    transition: background-color 0.2s;
+}
+
+.btn-order:hover {
+    background-color: #9A4328;
+}
+
+/* ==================== 3. PANEL KANAN (KERANJANG) ==================== */
+.cart-panel {
+    width: 315px;
+    background-color: #6B584C;
+    color: #FFFFFF;
+    padding: 22px 20px;
+    display: flex;
+    flex-direction: column;
+    overflow-y: auto;
+    flex-shrink: 0;
+}
+
+.cart-header {
+    background-color: #F4ECE6;
+    color: #2B1A0E;
+    text-align: center;
+    padding: 12px;
+    border-radius: 8px;
+    margin-bottom: 18px;
+}
+
+.cart-header h2 {
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: 0.4px;
+}
+
+.order-number {
+    margin-bottom: 12px;
+}
+
+.order-number span {
+    display: block;
+    font-size: 11px;
+    color: #DED3CC;
+}
+
+.order-number strong {
+    font-size: 13.5px;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+}
+
+/* Grid Nomor Meja */
+.table-grid {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 8px;
+    margin-bottom: 16px;
+}
+
+.table-btn {
+    background-color: #F4ECE6;
+    color: #3A2414;
+    border: none;
+    border-radius: 6px;
+    height: 28px;
+    font-size: 11px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s;
+}
+
+.table-btn.active {
+    background-color: #462A13;
+    color: #FFFFFF;
+}
+
+/* Input Nama Pelanggan */
+.customer-input-group label {
+    display: block;
+    font-size: 12.5px;
+    font-weight: 500;
+    margin-bottom: 6px;
+}
+
+.customer-input-group input {
+    width: 100%;
+    height: 32px;
+    background-color: #B6A9A0;
+    border: none;
+    border-radius: 6px;
+    padding: 0 12px;
+    color: #FFFFFF;
+    font-size: 11.5px;
+    outline: none;
+}
+
+.customer-input-group input::placeholder {
+    color: #EAE2DC;
+}
+
+.cart-divider {
+    border: none;
+    border-top: 1px solid rgba(255, 255, 255, 0.2);
+    margin: 16px 0;
+}
+
+/* Daftar Item Pesanan */
+.cart-items {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    flex: 1;
+}
+
+.cart-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+}
+
+.item-details {
+    display: flex;
+    flex-direction: column;
+}
+
+.item-name {
+    font-size: 12px;
+    font-weight: 600;
+    text-transform: uppercase;
+}
+
+.item-qty {
+    font-size: 10.5px;
+    color: #D5C8BF;
+    margin-top: 2px;
+}
+
+.item-note {
+    font-size: 10.5px;
+    color: #EFE6E0;
+    margin-top: 4px;
+}
+
+.item-total {
+    font-size: 12.5px;
+    font-weight: 600;
+}
+
+/* Ringkasan Harga */
+.cart-summary {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin-bottom: 18px;
+}
+
+.summary-row {
+    display: flex;
+    justify-content: space-between;
+    font-size: 11px;
+    color: #E2D7D0;
+}
+
+.summary-total {
+    display: flex;
+    justify-content: space-between;
+    font-size: 13.5px;
+    font-weight: 600;
+    color: #FFFFFF;
+    margin-top: 8px;
+}
+
+/* Metode Pembayaran */
+.payment-label {
+    display: block;
+    font-size: 10.5px;
+    color: #DED3CC;
+    margin-bottom: 6px;
+}
+
+.payment-methods {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 12px;
+}
+
+.pay-btn {
+    height: 32px;
+    border: none;
+    border-radius: 6px;
+    font-size: 11px;
+    font-weight: 600;
+    cursor: pointer;
+    background-color: #462A13;
+    color: #FFFFFF;
+    transition: all 0.2s;
+}
+
+.pay-btn.active {
+    background-color: #F4ECE6;
+    color: #3A2414;
+}
+
+.btn-submit-order {
+    width: 100%;
+    height: 40px;
+    background-color: #B45335;
+    color: #FFFFFF;
+    border: none;
+    border-radius: 8px;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+    cursor: pointer;
+    transition: background-color 0.2s;
+}
+
+.btn-submit-order:hover {
+    background-color: #9A4328;
+}
+
+/* Responsif Layar Kecil */
+@media (max-width: 1100px) {
+    body {
+        overflow: auto;
+        height: auto;
+    }
+    .pos-layout {
+        flex-direction: column;
+        height: auto;
+    }
+    .sidebar, .cart-panel {
+        width: 100%;
+    }
+    .menu-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
