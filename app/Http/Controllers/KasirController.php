@@ -6,6 +6,7 @@ use App\Models\Menu;
 use App\Models\Order;
 use App\Models\OrderDetail;
 use App\Models\User;
+use App\Models\Customer;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
@@ -137,28 +138,29 @@ class KasirController extends Controller
         return back()->with('success', 'Pesanan ' . $order->order_code . ' telah dibatalkan.');
     }
 
+    // Menampilkan Daftar Pelanggan dari tabel 'customers'
     public function resetPasswordView()
     {
-        $customers = User::where('role', 'pelanggan')
-                        ->where('id', '!=', Auth::id()) // Mencegah akun sendiri ikut tampil
-                        ->select('id', 'username', 'email')
-                        ->get();
-
+        $customers = Customer::latest()->get();
         return view('kasir.reset_password', compact('customers'));
     }
 
-    // 5. UPDATE: Mereset password pelanggan
+    // Mereset Password Pelanggan menjadi Password Sementara (Min. 8 karakter)
     public function resetCustomerPassword(Request $request, $id)
     {
         $request->validate([
-            'new_password' => 'required|string|min:6|confirmed',
+            'new_password' => 'required|string|min:8|confirmed',
+        ], [
+            'new_password.min'       => 'Password sementara minimal harus 8 karakter.',
+            'new_password.confirmed' => 'Konfirmasi password tidak cocok.',
         ]);
 
-        $customer = User::where('role', 'pelanggan')->findOrFail($id);
+        $customer = Customer::findOrFail($id);
         $customer->update([
-            'password' => Hash::make($request->new_password)
+            'password'             => Hash::make($request->new_password),
+            'must_change_password' => true, // Wajib ganti password saat pelanggan login berikutnya di APK
         ]);
 
-        return back()->with('success', 'Password pelanggan ' . $customer->name . ' berhasil direset.');
+        return back()->with('success', "Password sementara untuk {$customer->name} ({$customer->phone}) berhasil diatur. Pelanggan wajib menggantinya saat login berikutnya.");
     }
 }
