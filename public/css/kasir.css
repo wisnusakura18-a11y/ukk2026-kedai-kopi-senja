@@ -39,7 +39,7 @@ body {
 }
 
 .brand-logo {
-    width: 100px;
+    width: 150px;
     height: auto;
     object-fit: contain;
 }
@@ -302,18 +302,6 @@ body {
     margin-bottom: 16px;
 }
 
-.table-btn {
-    background-color: #F4ECE6;
-    color: #3A2414;
-    border: none;
-    border-radius: 6px;
-    height: 28px;
-    font-size: 11px;
-    font-weight: 600;
-    cursor: pointer;
-    transition: all 0.15s;
-}
-
 .table-btn.active {
     background-color: #462A13;
     color: #FFFFFF;
@@ -430,25 +418,13 @@ body {
     margin-bottom: 12px;
 }
 
-.pay-btn {
-    height: 32px;
-    border: none;
-    border-radius: 6px;
-    font-size: 11px;
-    font-weight: 600;
-    cursor: pointer;
-    background-color: #462A13;
-    color: #FFFFFF;
-    transition: all 0.2s;
-}
-
 .pay-btn.active {
     background-color: #F4ECE6;
     color: #3A2414;
 }
 
 .btn-submit-order {
-    width: 100%;
+    width: 208%;
     height: 40px;
     background-color: #B45335;
     color: #FFFFFF;
@@ -480,5 +456,262 @@ body {
     }
     .menu-grid {
         grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+/* Sembunyikan bulatan radio bawaan browser */
+.radio-tile input[type="radio"] {
+    display: none;
+}
+
+/* Styling Label Nomor Meja */
+.table-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background-color: #F4ECE6;
+    color: #3A2414;
+    border-radius: 6px;
+    height: 28px;
+    font-size: 11px;
+    font-weight: 600;
+    cursor: pointer;
+    user-select: none;
+    transition: all 0.15s;
+}
+
+/* Saat radio meja dipilih (:checked), ubah warna label di sebelahnya (+) */
+.radio-tile input[type="radio"]:checked + .table-btn {
+    background-color: #462A13;
+    color: #FFFFFF;
+}
+
+/* Styling Label Metode Pembayaran */
+.pay-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 32px;
+    border-radius: 6px;
+    font-size: 11px;
+    font-weight: 600;
+    cursor: pointer;
+    user-select: none;
+    background-color: #462A13;
+    color: #FFFFFF;
+    transition: all 0.2s;
+}
+
+/* Saat radio pembayaran dipilih (:checked) */
+.radio-tile input[type="radio"]:checked + .pay-btn {
+    background-color: #F4ECE6;
+    color: #3A2414;
+}
+
+/* Sembunyikan bulatan radio bawaan */
+.radio-tile input[type="radio"] {
+    display: none;
+}
+
+/* Styling default tombol kategori (sekarang berupa <label>) */
+.filter-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background-color: #FFFFFF;
+    color: #3A2414;
+    border-radius: 8px;
+    padding: 8px 16px;
+    font-size: 12px;
+    font-weight: 500;
+    cursor: pointer;
+    user-select: none;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.04);
+    transition: all 0.2s;
+}
+
+/* Ubah warna otomatis saat radio kategori dipilih (:checked) */
+.radio-tile input[type="radio"]:checked + .filter-btn {
+    background-color: #462A13;
+    color: #FFFFFF;
+}
+
+/* Styling Khusus Halaman Daftar Pesanan */
+.orders-main {
+    padding: 36px 40px;
+    overflow-y: auto;
+}
+
+.page-header {
+    margin-bottom: 24px;
+}
+
+.page-title {
+    font-size: 22px;
+    font-weight: 700;
+    color: #3A2414;
+    letter-spacing: 0.5px;
+}
+
+.page-subtitle {
+    font-size: 12px;
+    color: #7D6E63;
+    margin-top: 2px;
+}
+
+.orders-top-bar {
+    margin-bottom: 28px;
+}
+
+/* Grid Kartu Daftar Pesanan */
+.orders-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 24px;
+    align-items: start;
+}
+
+.order-card {
+    background-color: #FFFFFF;
+    border-radius: 12px;
+    padding: 20px;
+    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.04);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    min-height: 200px;
+}
+
+.order-card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 14px;
+}
+
+.order-table-title {
+    font-size: 16px;
+    font-weight: 600;
+    color: #2B1A0E;
+}
+
+/* Badge Status */
+.badge {
+    font-size: 10.5px;
+    font-weight: 500;
+    padding: 3px 10px;
+    border-radius: 6px;
+}
+
+.badge-baru {
+    background-color: #E0F2FE;
+    color: #0284C7;
+}
+
+.badge-diproses {
+    background-color: #FEF3C7;
+    color: #D97706;
+}
+
+.badge-selesai {
+    background-color: #98FA67;
+    color: #5DC828;
+}
+
+.order-card-body {
+    margin-bottom: 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.order-item-line {
+    font-size: 12px;
+    color: #6B5E55;
+}
+
+.order-card-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-top: 1px solid #F1EAE5;
+    padding-top: 14px;
+}
+
+.order-total-price {
+    font-size: 14px;
+    font-weight: 700;
+    color: #2B1A0E;
+}
+
+.order-actions {
+    display: flex;
+    gap: 8px;
+}
+
+/* Tombol Aksi Pesanan */
+.btn-cancel {
+    background-color: #D91E36;
+    color: #FFFFFF;
+    border: none;
+    border-radius: 6px;
+    padding: 6px 12px;
+    font-size: 10px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.2s;
+}
+
+.btn-cancel:hover {
+    background-color: #B8172B;
+}
+
+.btn-process {
+    background-color: #3A2414;
+    color: #FFFFFF;
+    border: none;
+    border-radius: 6px;
+    padding: 6px 14px;
+    font-size: 10px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.2s;
+}
+
+.btn-process:hover {
+    background-color: #2B1A0E;
+}
+
+.btn-complete {
+    background-color: #3A2414;
+    color: #FFFFFF;
+    border: none;
+    border-radius: 6px;
+    padding: 6px 14px;
+    font-size: 10px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.btn-receipt {
+    background-color: #E8DFD8;
+    color: #3A2414;
+    border: 1px solid #D7C8BC;
+    border-radius: 6px;
+    padding: 6px 12px;
+    font-size: 10px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.2s;
+}
+
+.btn-receipt:hover {
+    background-color: #D7C8BC;
+}
+
+/* Responsif Layar */
+@media (max-width: 1100px) {
+    .orders-grid {
+        grid-template-columns: repeat(1, 1fr);
     }
 }

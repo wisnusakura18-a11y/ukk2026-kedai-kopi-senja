@@ -15,7 +15,7 @@
 
             @if ($errors->any())
             <div>
-                {{errors->first()}}
+                {{$errors->first()}}
             </div>
             @endif
 
@@ -42,7 +42,7 @@
 
         <div class="auth-brand">
             <div class="auth-brand-content">
-                <img src="{{ asset('Cokelat Minimalis Kedai Kopi Logo.png') }}" alt="logo kedai" class="auth-brand-logo">
+                <img src="{{ asset('kedaikopisenja.png') }}" alt="logo kedai" class="auth-brand-logo">
                 <p class="auth-brand-quote">Kita tidak bisa menyamakan kopi dengan air tebu...</p>
             </div>
         </div>

@@ -142,8 +142,9 @@ body {
 }
 
 .auth-brand-logo {
+    margin-left: 80px;
     width: 100%;
-    max-width: 1040px; 
+    max-width: 300px; 
     height: auto;
     object-fit: contain;
     display: block;

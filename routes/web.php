@@ -1,27 +1,79 @@
 <?php
-
+use App\Http\Controllers\KasirController;
 use Illuminate\Support\Facades\Route;
-use App\Http\Controllers\Auth\LoginController;
-use App\Http\Controllers\Auth\RegisterController;
-
+use Illuminate\Http\Request;
+use App\Models\User;
 
 Route::get('/', function () {
-    return view('welcome');
+    return Auth::check() 
+        ? redirect()->route('kasir.dashboard') 
+        : redirect()->route('login');
 });
 
-Route::middleware('guest')->group(function (){
-    Route::get('/login', [LoginController::class, 'create'])->name('login');
-    Route::post('/login', [LoginController::class, 'store']);
-    
-    Route::get('/register', [RegisterController::class, 'create'])->name('register');
-    Route::post('/register', [RegisterController::class, 'register']);
+Route::post('/logout', function (Request $request) {
+    Auth::logout();
+    $request->session()->invalidate();
+    $request->session()->regenerateToken();
+    return redirect('/');
+})->name('logout');
+
+Route::get('/login', function () {
+    return view('auth.login');
+})->name('login');
+
+Route::post('/login', function (Request $request) {
+    $credentials = $request->validate([
+        'email' => 'required|email',
+        'password' => 'required',
+    ]);
+
+    if (Auth::attempt($credentials)) {
+        $request->session()->regenerate();
+        return redirect()->route('kasir.dashboard');
+    }
+
+    return back()->withErrors(['email' => 'Email atau password salah.']);
+})->name('login.post');
+
+// Menampilkan form register
+Route::get('/register', function () {
+    return view('auth.register');
+})->name('register');
+
+// Memproses pendaftaran akun baru
+Route::post('/register', function (Request $request) {
+    $data = $request->validate([
+        'username' => 'required|string|max:255',
+        'email' => 'required|email|unique:users,email',
+        'password' => 'required|min:6|confirmed',
+    ]);
+
+    $user = User::create([
+        'username' => $data['username'],
+        'email' => $data['email'],
+        'password' => Hash::make($data['password']),
+    ]);
+
+    Auth::login($user);
+    return redirect()->route('kasir.dashboard');
+})->name('register.post');
+
+Route::prefix('kasir')->name('kasir.')->group(function () {
+
+    Route::get('/pesanan/{id}/struk', [KasirController::class, 'receipt'])->name('pesanan.struk');
 });
 
-Route::middleware('auth')->group(function (){
+Route::middleware(['auth'])->prefix('kasir')->name('kasir.')->group(function () {
+    // Halaman Utama POS (Menu & Keranjang)
+    Route::get('/dashboard', [KasirController::class, 'index'])->name('dashboard');
+    Route::post('/pesanan', [KasirController::class, 'storeOrder'])->name('pesanan.store');
 
-    Route::get('/dashboard', function() {
-        return view('dashboard');
-    })->name('dashboard');
+    // Kelola Daftar Pesanan (Ubah Status & Batalkan)
+    Route::get('/pesanan', [KasirController::class, 'listOrders'])->name('pesanan');
+    Route::patch('/pesanan/{id}/status', [KasirController::class, 'updateOrderStatus'])->name('pesanan.status');
+    Route::patch('/pesanan/{id}/batal', [KasirController::class, 'cancelOrder'])->name('pesanan.batal');
 
-    Route::get('/logout', [LoginController::class, 'destroy'])->name('logout');
-}); 
+    // Reset Password Pelanggan
+    Route::get('/reset-password', [KasirController::class, 'resetPasswordView'])->name('reset-password');
+    Route::put('/reset-password/{id}', [KasirController::class, 'resetCustomerPassword'])->name('reset-password.update');
+});
