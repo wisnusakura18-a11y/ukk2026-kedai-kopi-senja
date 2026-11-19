@@ -5,9 +5,17 @@ use Illuminate\Http\Request;
 use App\Models\User;
 
 Route::get('/', function () {
-    return Auth::check() 
-        ? redirect()->route('kasir.dashboard') 
-        : redirect()->route('login');
+    // Jika belum ada user yang login, arahkan ke halaman login
+    if (!Auth::check()) {
+        return redirect()->route('login');
+    }
+
+    // Gunakan ?-> (nullsafe) agar aman dari error "on null"
+    if (Auth::user()?->role === 'manajer') {
+        return redirect('/manajer');
+    }
+
+    return redirect()->route('kasir.dashboard');
 });
 
 Route::post('/logout', function (Request $request) {
@@ -29,6 +37,11 @@ Route::post('/login', function (Request $request) {
 
     if (Auth::attempt($credentials)) {
         $request->session()->regenerate();
+
+        if (Auth::user()->role === 'manager') {
+            return redirect('/manager');
+        }
+
         return redirect()->route('kasir.dashboard');
     }
 
