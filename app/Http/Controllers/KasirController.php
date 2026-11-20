@@ -138,6 +138,34 @@ class KasirController extends Controller
         return back()->with('success', 'Pesanan ' . $order->order_code . ' telah dibatalkan.');
     }
 
+    public function changePasswordView()
+    {
+        return view('kasir.password');
+    }
+
+    // Memproses perubahan password akun Kasir yang sedang login
+    public function updatePassword(Request $request)
+    {
+        $request->validate([
+            'current_password' => ['required', 'current_password'],
+            'password' => ['required', 'string', 'min:8', 'confirmed'],
+        ], [
+            'current_password.required' => 'Password saat ini wajib diisi.',
+            'current_password.current_password' => 'Password saat ini tidak sesuai.',
+            'password.required' => 'Password baru wajib diisi.',
+            'password.min' => 'Password baru minimal 8 karakter.',
+            'password.confirmed' => 'Konfirmasi password baru tidak cocok.',
+        ]);
+
+        /** @var \App\Models\User $user */
+        $user = Auth::user();
+        $user->update([
+            'password' => Hash::make($request->password),
+        ]);
+
+        return back()->with('success', 'Password akun kasir berhasil diperbarui.');
+    }
+
     // Menampilkan Daftar Pelanggan dari tabel 'customers'
     public function resetPasswordView()
     {

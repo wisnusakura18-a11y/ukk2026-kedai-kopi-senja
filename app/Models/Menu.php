@@ -8,14 +8,13 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 class Menu extends Model
 {
     protected $fillable = [
-        'name', 
-        'description', 
-        'category', 
-        'price', 
+        'name',
+        'description',
+        'category',
+        'price',
         'is_active',
-        'recipe', 
-        'hpp', 
-        'margin'
+        'hpp',
+        'margin',
     ];
 
     protected $casts = [
@@ -25,10 +24,10 @@ class Menu extends Model
         'margin' => 'decimal:2',
     ];
     // Menyembunyikan data rahasia dari Kasir secara otomatis
-    protected $hidden = ['recipe', 'hpp', 'margin'];
+    protected $hidden = ['hpp', 'margin'];
 
-    public function recipes(): HashMany
+    public function recipes(): HasMany
     {
-        return $this->hashMany(MenuRecipe::class);
+        return $this->hasMany(MenuRecipe::class);
     }
 }

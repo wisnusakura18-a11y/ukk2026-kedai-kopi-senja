@@ -11,18 +11,16 @@
     <div class="layout-wrapper">
         
         <!-- ==================== SIDEBAR KIRI ==================== -->
-        <aside class="sidebar">
-            <div>
+        <div class="sidebar">
+            <div class="sidebar-top">
                 <div class="brand-header">
-                    <img src="{{ asset('kedaikopisenja.png') }}" alt="Kedai Kopi Senja" class="brand-logo">
+                    <img src="{{ asset('kedaikopisenja.png') }}" alt="Logo Kedai" class="brand-logo">
                 </div>
 
                 <div class="cashier-card">
                     <div class="cashier-name">{{ Auth::user()->username}}</div>
                     <div class="cashier-role">Cassier of Kedai Kopi Senja</div>
                 </div>
-
-                <hr class="sidebar-divider">
 
                 <nav class="sidebar-nav">
                     <a href="{{ route('kasir.dashboard') }}" class="nav-item">Daftar Menu Kafe</a>
@@ -32,6 +30,9 @@
             </div>
 
             <div class="sidebar-footer">
+                <a href="{{ route('kasir.password.edit') }}" class="change-pass">
+                    Ganti Password
+                </a>
                 <form action="{{ route('logout') }}" method="POST">
                     @csrf
                     <button type="submit" class="btn-logout">
@@ -44,7 +45,7 @@
                     </button>
                 </form>
             </div>
-        </aside>
+        </div>
 
         <!-- ==================== KONTEN UTAMA ==================== -->
         <main class="main-content">

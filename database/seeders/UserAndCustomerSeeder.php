@@ -11,26 +11,24 @@ class UserAndCustomerSeeder extends Seeder
 {
     public function run(): void
     {
-        // 1. Akun Staf (Manajer & Kasir)
         User::updateOrCreate(
-            ['email' => 'manajer@senja.com'],
+            ['email' => 'manager@senja.com'],
             [
-                'username'     => 'Budi Santoso',
-                'role'     => 'manajer',
-                'password' => Hash::make('manajer123'),
+                'username' => 'Budi Santoso',
+                'role'     => 'manager',
+                'password' => Hash::make('manager123'),
             ]
         );
 
         User::updateOrCreate(
             ['email' => 'kasir@senja.com'],
             [
-                'username'     => 'Sri Singsih',
+                'username' => 'Sri Singsih',
                 'role'     => 'kasir',
                 'password' => Hash::make('kasir123'),
             ]
         );
 
-        // 2. Akun Pelanggan Dummy (Untuk tes Reset Password di halaman Kasir)
         Customer::updateOrCreate(
             ['phone' => '081234567890'],
             [

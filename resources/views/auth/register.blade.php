@@ -23,7 +23,7 @@
                     </div>
                 @endif
 
-            <form action="{{ route('register') }}" method="post" class="auth-form">
+            <form method="POST" action="{{ ($role ?? 'kasir') === 'manager' ? route('register.manager.post') : route('register.post') }}" class="auth-form">
                 @csrf
 
                 <div class ="auth-form-group">
@@ -44,7 +44,7 @@
                 <div class ="auth-form-group">
                     <label for="password_confirmation" class="auth-form-label">Konfirmasi Password</label>
                     <input type="password" id="password_confirmation" name="password_confirmation" value="{{ old('password') }}" placeholder="Masukan Password Anda" required class="auth-form-input">
-                </div>
+                </div>  
 
                 <div class="auth-form-actions">
                     <button type="submit" class="auth-form-btn">REGISTER</button>

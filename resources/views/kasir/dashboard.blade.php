@@ -31,6 +31,9 @@
             </div>
 
             <div class="sidebar-footer">
+                <a href="{{ route('kasir.password.edit') }}" class="change-pass">
+                    Ganti Password
+                </a>
                 <form action="{{ route('logout') }}" method="POST">
                     @csrf
                     <button type="submit" class="btn-logout">

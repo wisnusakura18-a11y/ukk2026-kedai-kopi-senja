@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\Menus;
 
+use App\Filament\Resources\Menus\RelationManagers\RecipesRelationManager;
 use App\Filament\Resources\Menus\Pages\CreateMenu;
 use App\Filament\Resources\Menus\Pages\EditMenu;
 use App\Filament\Resources\Menus\Pages\ListMenus;
@@ -35,7 +36,7 @@ class MenuResource extends Resource
     public static function getRelations(): array
     {
         return [
-            //
+            RecipesRelationManager::class,
         ];
     }
 

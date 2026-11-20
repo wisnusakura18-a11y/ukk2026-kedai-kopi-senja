@@ -43,7 +43,7 @@ class User extends Authenticatable implements FilamentUser, HasName
     {
         static::creating(function (User $user) {
             if (empty($user->role)) {
-                $user->role = 'kasir' || 'manager';
+                $user->role = 'kasir';
             }
         });
     }

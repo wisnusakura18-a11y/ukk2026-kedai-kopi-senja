@@ -1,18 +1,21 @@
 <?php
+
 use App\Http\Controllers\KasirController;
-use Illuminate\Support\Facades\Route;
-use Illuminate\Http\Request;
 use App\Models\User;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
     // Jika belum ada user yang login, arahkan ke halaman login
-    if (!Auth::check()) {
+    if (! Auth::check()) {
         return redirect()->route('login');
     }
 
     // Gunakan ?-> (nullsafe) agar aman dari error "on null"
-    if (Auth::user()?->role === 'manajer') {
-        return redirect('/manajer');
+    if (Auth::user()?->role === 'manager') {
+        return redirect('/manager');
     }
 
     return redirect()->route('kasir.dashboard');
@@ -22,6 +25,7 @@ Route::post('/logout', function (Request $request) {
     Auth::logout();
     $request->session()->invalidate();
     $request->session()->regenerateToken();
+
     return redirect('/');
 })->name('logout');
 
@@ -38,7 +42,7 @@ Route::post('/login', function (Request $request) {
     if (Auth::attempt($credentials)) {
         $request->session()->regenerate();
 
-        if (Auth::user()->role === 'manager') {
+        if (Auth::user()?->role === 'manager') {
             return redirect('/manager');
         }
 
@@ -48,12 +52,11 @@ Route::post('/login', function (Request $request) {
     return back()->withErrors(['email' => 'Email atau password salah.']);
 })->name('login.post');
 
-// Menampilkan form register
+// Register Kasir (default, tanpa pilihan role di UI)
 Route::get('/register', function () {
-    return view('auth.register');
+    return view('auth.register', ['role' => 'kasir']);
 })->name('register');
 
-// Memproses pendaftaran akun baru
 Route::post('/register', function (Request $request) {
     $data = $request->validate([
         'username' => 'required|string|max:255',
@@ -64,15 +67,40 @@ Route::post('/register', function (Request $request) {
     $user = User::create([
         'username' => $data['username'],
         'email' => $data['email'],
+        'role' => 'kasir',
         'password' => Hash::make($data['password']),
     ]);
 
     Auth::login($user);
+
     return redirect()->route('kasir.dashboard');
 })->name('register.post');
 
-Route::prefix('kasir')->name('kasir.')->group(function () {
+// Register Manager (tanpa pilihan role di UI)
+Route::get('/register/manager', function () {
+    return view('auth.register', ['role' => 'manager']);
+})->name('register.manager');
 
+Route::post('/register/manager', function (Request $request) {
+    $data = $request->validate([
+        'username' => 'required|string|max:255',
+        'email' => 'required|email|unique:users,email',
+        'password' => 'required|min:6|confirmed',
+    ]);
+
+    $user = User::create([
+        'username' => $data['username'],
+        'email' => $data['email'],
+        'role' => 'manager',
+        'password' => Hash::make($data['password']),
+    ]);
+
+    Auth::login($user);
+
+    return redirect('/manager');
+})->name('register.manager.post');
+
+Route::prefix('kasir')->name('kasir.')->group(function () {
     Route::get('/pesanan/{id}/struk', [KasirController::class, 'receipt'])->name('pesanan.struk');
 });
 
@@ -89,4 +117,7 @@ Route::middleware(['auth'])->prefix('kasir')->name('kasir.')->group(function () 
     // Reset Password Pelanggan
     Route::get('/reset-password', [KasirController::class, 'resetPasswordView'])->name('reset-password');
     Route::put('/reset-password/{id}', [KasirController::class, 'resetCustomerPassword'])->name('reset-password.update');
+    // Ganti Password Kasir
+    Route::get('/ganti-password', [KasirController::class, 'changePasswordView'])->name('password.edit');
+    Route::put('/ganti-password', [KasirController::class, 'updatePassword'])->name('password.update');
 });
