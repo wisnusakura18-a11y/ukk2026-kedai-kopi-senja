@@ -19,7 +19,7 @@
             </div>
             @endif
 
-            <form action="{{ route('login') }}" method="post" class="auth-form">
+            <form action="{{ route('login.post') }}" method="POST" class="auth-form">
                 @csrf
 
                 <div class ="auth-form-group">

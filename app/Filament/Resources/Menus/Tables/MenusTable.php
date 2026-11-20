@@ -6,8 +6,8 @@ use Filament\Actions\BulkActionGroup;
 use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
 use Filament\Tables\Columns\TextColumn;
-use Filament\Tables\Table;
 use Filament\Tables\Columns\ToggleColumn;
+use Filament\Tables\Table;
 
 class MenusTable
 {
@@ -16,17 +16,27 @@ class MenusTable
         return $table
             ->columns([
                 TextColumn::make('name')
-                    ->searchable(),
+                    ->label('Nama Menu')
+                    ->searchable()
+                    ->sortable(),
                 TextColumn::make('category')
-                    ->badge(),
+                    ->label('Kategori')
+                    ->badge()
+                    ->sortable(),
                 TextColumn::make('price')
-                    ->money()
+                    ->label('Harga Jual')
+                    ->money('IDR', locale: 'id')
                     ->sortable(),
                 TextColumn::make('hpp')
-                    ->numeric()
+                    ->label('HPP')
+                    ->money('IDR', locale: 'id')
                     ->sortable(),
                 TextColumn::make('margin')
-                    ->numeric()
+                    ->label('Margin')
+                    ->money('IDR', locale: 'id')
+                    ->sortable(),
+                ToggleColumn::make('is_active')
+                    ->label('Aktif')
                     ->sortable(),
                 TextColumn::make('created_at')
                     ->dateTime()
@@ -36,9 +46,6 @@ class MenusTable
                     ->dateTime()
                     ->sortable()
                     ->toggleable(isToggledHiddenByDefault: true),
-                ToggleColumn::make('is_active')
-                    ->label('Aktif')
-                    ->sortable(),
             ])
             ->filters([
                 //

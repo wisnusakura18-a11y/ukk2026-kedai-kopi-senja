@@ -11,6 +11,8 @@ use Filament\Actions\EditAction;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
 use Filament\Resources\RelationManagers\RelationManager;
+use Filament\Schemas\Components\Utilities\Get;
+use Filament\Schemas\Components\Utilities\Set;
 use Filament\Schemas\Schema;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
@@ -42,7 +44,7 @@ class RecipesRelationManager extends RelationManager
                         'unique' => 'Bahan baku ini sudah ditambahkan ke resep menu.',
                     ])
                     ->live()
-                    ->afterStateUpdated(function ($state, callable $set) {
+                    ->afterStateUpdated(function ($state, Set $set): void {
                         $unit = Ingredient::find($state)?->unit;
                         $set('unit_label', $unit ?? '');
                     }),
@@ -53,7 +55,7 @@ class RecipesRelationManager extends RelationManager
                     ->minValue(0.01)
                     ->step('0.01')
                     ->required()
-                    ->suffix(fn ($get) => $get('unit_label') ?: Ingredient::find($get('ingredient_id'))?->unit),
+                    ->suffix(fn (Get $get) => $get('unit_label') ?: Ingredient::find($get('ingredient_id'))?->unit),
             ]);
     }
 

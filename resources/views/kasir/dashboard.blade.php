@@ -76,18 +76,39 @@
             <!-- Grid Kartu Produk Dinamis -->
             <section class="menu-grid" id="menuGrid">
                 @foreach ($menus as $menu)
+                    @php
+                        $hasRecipe = ($menu->recipes_count ?? 0) > 0;
+                        $isSoldOut = (bool) ($menu->is_sold_out ?? false);
+                    @endphp
                     <div class="menu-card" data-name="{{ strtolower($menu->name) }}" data-category="{{ strtolower($menu->category) }}">
                         <div class="menu-card-info">
                             <h3 class="menu-title">{{ $menu->name }}</h3>
                             <p class="menu-desc">{{ $menu->description ?? '-' }}</p>
+                            @unless ($hasRecipe)
+                                <p style="font-size: 0.75rem; color: #b91c1c; margin-top: 4px;">Resep belum diatur</p>
+                            @else
+                                @if ($isSoldOut)
+                                    <p style="font-size: 0.75rem; color: #b91c1c; margin-top: 4px;">Stok bahan tidak cukup untuk 1 porsi</p>
+                                @endif
+                            @endunless
                         </div>
                         <div class="menu-card-bottom">
                             <span class="menu-price">${{ number_format($menu->price, 0) }}</span>
-                            <button type="button" 
-                                    class="btn-order" 
-                                    onclick="addToCart({{ $menu->id }}, '{{ addslashes($menu->name) }}', {{ $menu->price }})">
-                                PESAN
-                            </button>
+                            @if (! $hasRecipe)
+                                <button type="button" class="btn-order" disabled style="opacity: 0.5; cursor: not-allowed;">
+                                    TANPA RESEP
+                                </button>
+                            @elseif ($isSoldOut)
+                                <button type="button" class="btn-order" disabled style="opacity: 0.5; cursor: not-allowed;">
+                                    HABIS
+                                </button>
+                            @else
+                                <button type="button" 
+                                        class="btn-order" 
+                                        onclick="addToCart({{ $menu->id }}, '{{ addslashes($menu->name) }}', {{ $menu->price }})">
+                                    PESAN
+                                </button>
+                            @endif
                         </div>
                     </div>
                 @endforeach

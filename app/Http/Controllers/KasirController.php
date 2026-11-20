@@ -2,11 +2,11 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Customer;
+use App\Models\Ingredient;
 use App\Models\Menu;
 use App\Models\Order;
-use App\Models\OrderDetail;
 use App\Models\User;
-use App\Models\Customer;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
@@ -15,19 +15,41 @@ use Illuminate\Support\Str;
 
 class KasirController extends Controller
 {
-    // 1. READ: Melihat daftar menu (tanpa resep, HPP, dan margin)
+    // 1. READ: Melihat daftar menu aktif + status resep & ketersediaan bahan 1 porsi
     public function index()
     {
-        // Hanya mengambil kolom yang aman untuk kasir
-        $menus = Menu::select('id', 'name', 'description', 'category', 'price')->get();
-        
+        $menus = Menu::query()
+            ->where('is_active', true)
+            ->with(['recipes.ingredient'])
+            ->get()
+            ->map(function (Menu $menu) {
+                $menu->recipes_count = $menu->recipes->count();
+
+                $isSoldOut = false;
+                if ($menu->recipes_count > 0) {
+                    foreach ($menu->recipes as $recipe) {
+                        $availableStock = (float) ($recipe->ingredient?->stock ?? 0);
+                        $requiredForOnePortion = (float) $recipe->quantity;
+
+                        if ($availableStock < $requiredForOnePortion) {
+                            $isSoldOut = true;
+                            break;
+                        }
+                    }
+                }
+
+                $menu->is_sold_out = $isSoldOut;
+
+                return $menu;
+            });
+
         // Generate kode pesanan otomatis
         $orderCode = '#RSJ-' . rand(100, 999) . '-' . strtoupper(Str::random(3));
 
         return view('kasir.dashboard', compact('menus', 'orderCode'));
     }
 
-    // 2. CREATE: Membuat pesanan baru
+    // 2. CREATE: Membuat pesanan multi-item + validasi menu/resep + potong stok (resep x porsi)
     public function storeOrder(Request $request)
     {
         $request->validate([
@@ -45,23 +67,103 @@ class KasirController extends Controller
         try {
             $subtotal = 0;
             $orderItems = [];
+            $requiredIngredients = []; // [ingredient_id => total_quantity_needed]
 
             foreach ($request->items as $item) {
-                $menu = Menu::findOrFail($item['id']);
-                $lineTotal = $menu->price * $item['qty'];
+                $menu = Menu::with('recipes.ingredient')->findOrFail($item['id']);
+
+                if (! $menu->is_active) {
+                    DB::rollBack();
+                    return response()->json([
+                        'success' => false,
+                        'message' => "Menu \"{$menu->name}\" sedang nonaktif dan tidak dapat dipesan.",
+                    ], 422);
+                }
+
+                if ($menu->recipes->isEmpty()) {
+                    DB::rollBack();
+                    return response()->json([
+                        'success' => false,
+                        'message' => "Menu \"{$menu->name}\" belum memiliki resep dan belum dapat dipesan.",
+                    ], 422);
+                }
+
+                foreach ($menu->recipes as $recipe) {
+                    $availableStock = (float) ($recipe->ingredient?->stock ?? 0);
+                    $requiredForOnePortion = (float) $recipe->quantity;
+
+                    if ($availableStock < $requiredForOnePortion) {
+                        DB::rollBack();
+                        return response()->json([
+                            'success' => false,
+                            'message' => "Menu \"{$menu->name}\" sedang habis (bahan \"{$recipe->ingredient?->name}\" tidak cukup untuk 1 porsi).",
+                        ], 422);
+                    }
+                }
+
+                $qty = (int) $item['qty'];
+                $lineTotal = (float) $menu->price * $qty;
                 $subtotal += $lineTotal;
 
                 $orderItems[] = [
                     'menu_id'  => $menu->id,
-                    'quantity' => $item['qty'],
+                    'quantity' => $qty,
                     'price'    => $menu->price,
                     'note'     => $item['note'] ?? null,
                 ];
+
+                // Akumulasi kebutuhan bahan: takaran resep x jumlah porsi
+                foreach ($menu->recipes as $recipe) {
+                    $ingredientId = (int) $recipe->ingredient_id;
+                    $needed = (float) $recipe->quantity * $qty;
+
+                    $requiredIngredients[$ingredientId] = round(
+                        ($requiredIngredients[$ingredientId] ?? 0.0) + $needed,
+                        2
+                    );
+                }
             }
 
-            $serviceFee = $subtotal * 0.15; // Biaya service 15%
-            $tax = $subtotal * 0.10;        // Pajak 10%
-            $totalAmount = $subtotal + $serviceFee + $tax;
+            // Kunci & periksa ketersediaan stok seluruh bahan yang dibutuhkan
+            $ingredients = Ingredient::query()
+                ->whereIn('id', array_keys($requiredIngredients))
+                ->lockForUpdate()
+                ->get()
+                ->keyBy('id');
+
+            foreach ($requiredIngredients as $ingredientId => $neededQty) {
+                /** @var \App\Models\Ingredient|null $ingredient */
+                $ingredient = $ingredients->get($ingredientId);
+
+                if (! $ingredient) {
+                    DB::rollBack();
+                    return response()->json([
+                        'success' => false,
+                        'message' => "Bahan baku dengan ID #{$ingredientId} tidak ditemukan.",
+                    ], 422);
+                }
+
+                $availableStock = (float) $ingredient->stock;
+                if ($availableStock < $neededQty) {
+                    DB::rollBack();
+                    return response()->json([
+                        'success' => false,
+                        'message' => "Stok bahan \"{$ingredient->name}\" tidak mencukupi (tersedia: {$availableStock} {$ingredient->unit}, dibutuhkan: {$neededQty} {$ingredient->unit}).",
+                    ], 422);
+                }
+            }
+
+            // Kurangi stok bahan baku sesuai total kebutuhan resep x porsi
+            foreach ($requiredIngredients as $ingredientId => $neededQty) {
+                /** @var \App\Models\Ingredient $ingredient */
+                $ingredient = $ingredients->get($ingredientId);
+                $newStock = round((float) $ingredient->stock - $neededQty, 2);
+                $ingredient->update(['stock' => $newStock]);
+            }
+
+            $serviceFee = round($subtotal * 0.15, 2); // Biaya service 15%
+            $tax = round($subtotal * 0.10, 2);        // Pajak 10%
+            $totalAmount = round($subtotal + $serviceFee + $tax, 2);
 
             $order = Order::create([
                 'order_code'     => $request->order_code,
@@ -81,16 +183,18 @@ class KasirController extends Controller
             }
 
             DB::commit();
+
             return response()->json([
                 'success' => true,
-                'message' => 'Pesanan berhasil dibuat!',
-                'order'   => $order
+                'message' => 'Pesanan berhasil dibuat dan stok bahan telah diperbarui!',
+                'order'   => $order,
             ]);
-        } catch (\Exception $e) {
+        } catch (\Throwable $e) {
             DB::rollBack();
+
             return response()->json([
                 'success' => false,
-                'message' => 'Gagal membuat pesanan: ' . $e->getMessage()
+                'message' => 'Gagal membuat pesanan: ' . $e->getMessage(),
             ], 500);
         }
     }
@@ -98,6 +202,7 @@ class KasirController extends Controller
     public function receipt($id)
     {
         $order = Order::with('details.menu')->findOrFail($id);
+
         return view('kasir.struk', compact('order'));
     }
 
@@ -105,37 +210,103 @@ class KasirController extends Controller
     public function listOrders()
     {
         $orders = Order::with('details.menu')->latest()->get();
+
         return view('kasir.pesanan', compact('orders'));
     }
 
-    // 3. UPDATE: Mengubah status pesanan (pending -> diproses -> selesai)
+    // 3. UPDATE: Mengubah status pesanan berjenjang (pending -> diproses -> selesai), loncat ditolak
     public function updateOrderStatus(Request $request, $id)
     {
         $request->validate([
-            'status' => 'required|in:pending,diproses,selesai'
+            'status' => 'required|in:pending,diproses,selesai',
         ]);
 
-        $order = Order::findOrFail($id);
-        
-        if ($order->status === 'dibatalkan') {
-            return back()->with('error', 'Pesanan yang sudah dibatalkan tidak dapat diubah.');
+        if (Auth::user()?->role !== 'kasir') {
+            return back()->with('error', 'Hanya kasir yang dapat mengubah status pesanan.');
         }
 
-        $order->update(['status' => $request->status]);
+        $order = Order::findOrFail($id);
+        $currentStatus = $order->status;
+        $nextStatus = $request->status;
+
+        if ($currentStatus === 'dibatalkan' || $currentStatus === 'selesai') {
+            return back()->with('error', 'Status pesanan yang sudah selesai atau dibatalkan tidak dapat diubah.');
+        }
+
+        $allowedTransitions = [
+            'pending'  => ['diproses'],
+            'diproses' => ['selesai'],
+            'selesai'  => [],
+        ];
+
+        if (! in_array($nextStatus, $allowedTransitions[$currentStatus] ?? [], true)) {
+            return back()->with('error', "Transisi status dari \"{$currentStatus}\" ke \"{$nextStatus}\" tidak diizinkan (harus berjenjang).");
+        }
+
+        $order->update(['status' => $nextStatus]);
+
         return back()->with('success', 'Status pesanan berhasil diperbarui.');
     }
 
-    // 4. UPDATE (Soft Cancel): Membatalkan pesanan
+    // 4. UPDATE (Cancel): Batal hanya saat status Baru (pending), hanya oleh Kasir, dan stok dikembalikan
     public function cancelOrder($id)
     {
-        $order = Order::findOrFail($id);
-
-        if ($order->status === 'selesai') {
-            return back()->with('error', 'Pesanan yang sudah selesai tidak dapat dibatalkan.');
+        if (Auth::user()?->role !== 'kasir') {
+            return back()->with('error', 'Hanya kasir yang dapat membatalkan pesanan.');
         }
 
-        $order->update(['status' => 'dibatalkan']);
-        return back()->with('success', 'Pesanan ' . $order->order_code . ' telah dibatalkan.');
+        DB::beginTransaction();
+        try {
+            $order = Order::with('details.menu.recipes')->lockForUpdate()->findOrFail($id);
+
+            if ($order->status !== 'pending') {
+                DB::rollBack();
+                return back()->with('error', 'Pesanan hanya dapat dibatalkan saat berstatus Baru (pending).');
+            }
+
+            $restoredIngredients = [];
+            foreach ($order->details as $detail) {
+                $qty = (int) $detail->quantity;
+                $recipes = $detail->menu?->recipes ?? collect();
+
+                foreach ($recipes as $recipe) {
+                    $ingredientId = (int) $recipe->ingredient_id;
+                    $restoreQty = (float) $recipe->quantity * $qty;
+
+                    $restoredIngredients[$ingredientId] = round(
+                        ($restoredIngredients[$ingredientId] ?? 0.0) + $restoreQty,
+                        2
+                    );
+                }
+            }
+
+            if (! empty($restoredIngredients)) {
+                $ingredients = Ingredient::query()
+                    ->whereIn('id', array_keys($restoredIngredients))
+                    ->lockForUpdate()
+                    ->get()
+                    ->keyBy('id');
+
+                foreach ($restoredIngredients as $ingredientId => $restoreQty) {
+                    /** @var \App\Models\Ingredient|null $ingredient */
+                    $ingredient = $ingredients->get($ingredientId);
+                    if ($ingredient) {
+                        $ingredient->update([
+                            'stock' => round((float) $ingredient->stock + $restoreQty, 2),
+                        ]);
+                    }
+                }
+            }
+
+            $order->update(['status' => 'dibatalkan']);
+            DB::commit();
+
+            return back()->with('success', 'Pesanan ' . $order->order_code . ' telah dibatalkan dan stok bahan dikembalikan.');
+        } catch (\Throwable $e) {
+            DB::rollBack();
+
+            return back()->with('error', 'Gagal membatalkan pesanan: ' . $e->getMessage());
+        }
     }
 
     public function changePasswordView()
@@ -170,6 +341,7 @@ class KasirController extends Controller
     public function resetPasswordView()
     {
         $customers = Customer::latest()->get();
+
         return view('kasir.reset_password', compact('customers'));
     }
 

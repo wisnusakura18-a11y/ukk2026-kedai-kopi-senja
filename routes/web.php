@@ -105,6 +105,10 @@ Route::prefix('kasir')->name('kasir.')->group(function () {
 });
 
 Route::middleware(['auth'])->prefix('kasir')->name('kasir.')->group(function () {
+
+    Route::patch('/pesanan/{id}/status', [KasirController::class, 'updateOrderStatus'])->name('pesanan.status');
+    Route::patch('/pesanan/{id}/batal', [KasirController::class, 'cancelOrder'])->name('pesanan.batal');
+    
     // Halaman Utama POS (Menu & Keranjang)
     Route::get('/dashboard', [KasirController::class, 'index'])->name('dashboard');
     Route::post('/pesanan', [KasirController::class, 'storeOrder'])->name('pesanan.store');
@@ -117,6 +121,7 @@ Route::middleware(['auth'])->prefix('kasir')->name('kasir.')->group(function () 
     // Reset Password Pelanggan
     Route::get('/reset-password', [KasirController::class, 'resetPasswordView'])->name('reset-password');
     Route::put('/reset-password/{id}', [KasirController::class, 'resetCustomerPassword'])->name('reset-password.update');
+
     // Ganti Password Kasir
     Route::get('/ganti-password', [KasirController::class, 'changePasswordView'])->name('password.edit');
     Route::put('/ganti-password', [KasirController::class, 'updatePassword'])->name('password.update');
