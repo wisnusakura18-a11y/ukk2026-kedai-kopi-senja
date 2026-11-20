@@ -41,16 +41,10 @@ class MenuRecipeSeeder extends Seeder
         ];
 
         foreach ($recipes as $menuName => $items) {
-            $menu = Menu::where('name', $menuName)->first();
-            if (! $menu) {
-                continue;
-            }
+            $menu = Menu::where('name', $menuName)->firstOrFail();
 
             foreach ($items as $item) {
-                $ingredient = Ingredient::where('name', $item['ingredient'])->first();
-                if (! $ingredient) {
-                    continue;
-                }
+                $ingredient = Ingredient::where('name', $item['ingredient'])->firstOrFail();
 
                 MenuRecipe::updateOrCreate(
                     [
@@ -62,6 +56,8 @@ class MenuRecipeSeeder extends Seeder
                     ]
                 );
             }
+
+            $menu->syncCostAndMargin();
         }
     }
 }

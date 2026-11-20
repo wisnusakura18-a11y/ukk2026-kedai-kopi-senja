@@ -1,6 +1,7 @@
 <?php
 
+use App\Providers\Filament\ManagerPanelProvider;
+
 return [
-    App\Providers\AppServiceProvider::class,
-    App\Providers\Filament\ManagerPanelProvider::class,
+    ManagerPanelProvider::class,
 ];

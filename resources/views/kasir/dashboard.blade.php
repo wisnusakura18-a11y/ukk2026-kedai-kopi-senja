@@ -11,42 +11,7 @@
 <body>
     <div class="pos-layout">
         
-        <!-- ==================== 1. SIDEBAR KIRI ==================== -->
-        <div class="sidebar">
-            <div class="sidebar-top">
-                <div class="brand-header">
-                    <img src="{{ asset('kedaikopisenja.png') }}" alt="Logo Kedai" class="brand-logo">
-                </div>
-
-                <div class="cashier-card">
-                    <div class="cashier-name">{{ Auth::user()->username}}</div>
-                    <div class="cashier-role">Cassier of Kedai Kopi Senja</div>
-                </div>
-
-                <nav class="sidebar-nav">
-                    <a href="{{ route('kasir.dashboard') }}" class="nav-item active">Daftar Menu Kafe</a>
-                    <a href="{{ route('kasir.pesanan') }}" class="nav-item">Daftar Pesanan</a>
-                    <a href="{{ route('kasir.reset-password') }}" class="nav-item">Reset Password Pelanggan</a>
-                </nav>
-            </div>
-
-            <div class="sidebar-footer">
-                <a href="{{ route('kasir.password.edit') }}" class="change-pass">
-                    Ganti Password
-                </a>
-                <form action="{{ route('logout') }}" method="POST">
-                    @csrf
-                    <button type="submit" class="btn-logout">
-                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                            <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
-                            <polyline points="16 17 21 12 16 7"></polyline>
-                            <line x1="21" y1="12" x2="9" y2="12"></line>
-                        </svg>
-                        LOGOUT
-                    </button>
-                </form>
-            </div>
-        </div>
+        @include('kasir.partials.sidebar')
 
         <!-- ==================== 2. KONTEN TENGAH (DAFTAR MENU) ==================== -->
         <main class="main-content">
@@ -103,9 +68,12 @@
                                     HABIS
                                 </button>
                             @else
-                                <button type="button" 
-                                        class="btn-order" 
-                                        onclick="addToCart({{ $menu->id }}, '{{ addslashes($menu->name) }}', {{ $menu->price }})">
+                                <button type="button"
+                                        class="btn-order"
+                                        data-add-to-cart
+                                        data-menu-id="{{ $menu->id }}"
+                                        data-menu-name="{{ $menu->name }}"
+                                        data-menu-price="{{ $menu->price }}">
                                     PESAN
                                 </button>
                             @endif
@@ -116,7 +84,7 @@
         </main>
 
         <!-- ==================== 3. PANEL KANAN (KERANJANG PESANAN) ==================== -->
-        <div class="cart-panel">
+        <div class="cart-panel" data-order-url="{{ route('kasir.pesanan.store') }}">
             <div class="cart-header">
                 <h2>KERANJANG PESANAN</h2>
             </div>
@@ -164,7 +132,7 @@
                     <span id="subtotalDisplay">$0</span>
                 </div>
                 <div class="summary-row">
-                    <span>Biaya Service (15%)</span>
+                    <span>Biaya Service (5%)</span>
                     <span id="serviceDisplay">$0</span>
                 </div>
                 <div class="summary-row">
@@ -196,128 +164,6 @@
 
     </div>
 
-    <script>
-        let cart = [];
-
-        // Tambah item ke keranjang
-        function addToCart(id, name, price) {
-            const existing = cart.find(item => item.id === id);
-            if (existing) {
-                existing.qty += 1;
-            } else {
-                const note = prompt(`Catatan untuk ${name} (kosongkan jika tidak ada):`, "");
-                cart.push({ id, name, price, qty: 1, note: note || '' });
-            }
-            renderCart();
-        }
-
-        // Render ulang keranjang & kalkulasi biaya
-        function renderCart() {
-            const container = document.getElementById('cartItemsContainer');
-            if (cart.length === 0) {
-                container.innerHTML = '<p style="text-align: center; opacity: 0.6; font-size: 0.85rem;">Keranjang masih kosong</p>';
-                updateSummary(0);
-                return;
-            }
-
-            let html = '';
-            let subtotal = 0;
-
-            cart.forEach((item, index) => {
-                const itemTotal = item.price * item.qty;
-                subtotal += itemTotal;
-                html += `
-                    <div class="cart-item">
-                        <div class="item-details">
-                            <span class="item-name">${item.name.toUpperCase()}</span>
-                            <span class="item-qty">${item.qty} × $${item.price}</span>
-                            ${item.note ? `<span class="item-note">Catatan: ${item.note}</span>` : ''}
-                        </div>
-                        <span class="item-total" style="cursor:pointer;" title="Klik untuk kurangi" onclick="decreaseQty(${index})">$${itemTotal}</span>
-                    </div>
-                `;
-            });
-
-            container.innerHTML = html;
-            updateSummary(subtotal);
-        }
-
-        function decreaseQty(index) {
-            if (cart[index].qty > 1) {
-                cart[index].qty -= 1;
-            } else {
-                cart.splice(index, 1);
-            }
-            renderCart();
-        }
-
-        function updateSummary(subtotal) {
-            const service = Math.round(subtotal * 0.15);
-            const tax = Math.round(subtotal * 0.10);
-            const total = subtotal + service + tax;
-
-            document.getElementById('subtotalDisplay').innerText = `$${subtotal}`;
-            document.getElementById('serviceDisplay').innerText = `$${service}`;
-            document.getElementById('taxDisplay').innerText = `$${tax}`;
-            document.getElementById('totalDisplay').innerText = `$${total}`;
-        }
-
-        // Filter Pencarian & Kategori
-        const searchInput = document.getElementById('searchInput');
-        const categoryRadios = document.querySelectorAll('input[name="category"]');
-
-        function filterMenus() {
-            const keyword = searchInput.value.toLowerCase();
-            const selectedCat = document.querySelector('input[name="category"]:checked').value;
-
-            document.querySelectorAll('.menu-card').forEach(card => {
-                const name = card.getAttribute('data-name');
-                const cat = card.getAttribute('data-category');
-                const matchSearch = name.includes(keyword);
-                const matchCat = selectedCat === 'semua' || cat === selectedCat;
-
-                card.style.display = (matchSearch && matchCat) ? '' : 'none';
-            });
-        }
-
-        searchInput.addEventListener('input', filterMenus);
-        categoryRadios.forEach(radio => radio.addEventListener('change', filterMenus));
-
-        // Submit Pesanan ke Backend Laravel
-        document.getElementById('btnSubmitOrder').addEventListener('click', function () {
-            const customerName = document.getElementById('customer_name').value.trim();
-            const tableNumber = document.querySelector('input[name="table_number"]:checked')?.value;
-            const paymentMethod = document.querySelector('input[name="payment_method"]:checked')?.value;
-            const orderCode = document.getElementById('orderCodeDisplay').innerText;
-
-            if (!customerName) return alert('Nama pelanggan wajib diisi!');
-            if (cart.length === 0) return alert('Keranjang pesanan masih kosong!');
-
-            fetch("{{ route('kasir.pesanan.store') }}", {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                    'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content
-                },
-                body: JSON.stringify({
-                    order_code: orderCode,
-                    table_number: tableNumber,
-                    customer_name: customerName,
-                    payment_method: paymentMethod,
-                    items: cart
-                })
-            })
-            .then(res => res.json())
-            .then(data => {
-                if (data.success) {
-                    alert(data.message);
-                    window.location.reload();
-                } else {
-                    alert(data.message);
-                }
-            })
-            .catch(err => alert('Terjadi kesalahan sistem.'));
-        });
-    </script>
+    <script src="{{ asset('js/kasir.js') }}" defer></script>
 </body>
 </html>

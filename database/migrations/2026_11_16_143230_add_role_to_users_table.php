@@ -10,8 +10,8 @@ return new class extends Migration
     {
         Schema::table('users', function (Blueprint $table) {
             $table->enum('role', ['manager', 'kasir', 'pelanggan'])
-                  ->default('kasir')
-                  ->after('email');
+                ->default('kasir')
+                ->after('email');
         });
     }
 

@@ -2,7 +2,6 @@
 
 namespace Database\Seeders;
 
-use App\Models\User;
 use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 
@@ -15,15 +14,11 @@ class DatabaseSeeder extends Seeder
      */
     public function run(): void
     {
-        User::firstOrCreate(
-            ['email' => 'test@example.com'],
-            ['username' => 'Test User', 'password' => bcrypt('password')]
-        );
-
         $this->call([
-            IngredientSeeder::class,
-            MenuRecipeSeeder::class,
             UserAndCustomerSeeder::class,
+            IngredientSeeder::class,
+            MenuSeeder::class,
+            MenuRecipeSeeder::class,
         ]);
     }
 }

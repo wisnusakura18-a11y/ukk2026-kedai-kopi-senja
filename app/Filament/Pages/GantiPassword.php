@@ -2,11 +2,11 @@
 
 namespace App\Filament\Pages;
 
+use App\Models\User;
 use BackedEnum;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Concerns\InteractsWithForms;
 use Filament\Forms\Contracts\HasForms;
-use Filament\Forms\Form;
 use Filament\Notifications\Notification;
 use Filament\Pages\Page;
 use Filament\Schemas\Schema;
@@ -59,7 +59,7 @@ class GantiPassword extends Page implements HasForms
     {
         $state = $this->form->getState();
 
-        /** @var \App\Models\User $user */
+        /** @var User $user */
         $user = Auth::user();
         $user->update([
             'password' => Hash::make($state['password']),

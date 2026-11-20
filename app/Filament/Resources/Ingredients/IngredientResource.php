@@ -32,13 +32,6 @@ class IngredientResource extends Resource
         return IngredientsTable::configure($table);
     }
 
-    public static function getRelations(): array
-    {
-        return [
-            //
-        ];
-    }
-
     public static function getPages(): array
     {
         return [

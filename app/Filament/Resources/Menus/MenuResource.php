@@ -2,10 +2,10 @@
 
 namespace App\Filament\Resources\Menus;
 
-use App\Filament\Resources\Menus\RelationManagers\RecipesRelationManager;
 use App\Filament\Resources\Menus\Pages\CreateMenu;
 use App\Filament\Resources\Menus\Pages\EditMenu;
 use App\Filament\Resources\Menus\Pages\ListMenus;
+use App\Filament\Resources\Menus\RelationManagers\RecipesRelationManager;
 use App\Filament\Resources\Menus\Schemas\MenuForm;
 use App\Filament\Resources\Menus\Tables\MenusTable;
 use App\Models\Menu;

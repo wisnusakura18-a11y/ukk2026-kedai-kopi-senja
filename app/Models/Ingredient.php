@@ -33,13 +33,13 @@ class Ingredient extends Model
         return $this->hasMany(StockEntry::class);
     }
 
+    public function isLowStock(): bool
+    {
+        return (float) $this->stock <= (float) $this->minimum_stock;
+    }
+
     public function scopeLowStock(Builder $query): Builder
     {
         return $query->whereColumn('stock', '<=', 'minimum_stock');
-    }
-
-    public function getIsLowStockAttribute(): bool
-    {
-        return (float) $this->stock <= (float) $this->minimum_stock;
     }
 }

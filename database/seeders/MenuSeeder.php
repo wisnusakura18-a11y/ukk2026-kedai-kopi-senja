@@ -15,7 +15,6 @@ class MenuSeeder extends Seeder
                 'description' => 'Kopi hitam khas Jawa dengan aroma kuat',
                 'category' => 'minuman',
                 'price' => 40,
-                'recipe' => '15gr Kopi Jawa, 150ml Air Panas',
                 'hpp' => 15,
                 'margin' => 25,
             ],
@@ -24,7 +23,6 @@ class MenuSeeder extends Seeder
                 'description' => 'Kopi arabika Sunda dengan rasa lembut',
                 'category' => 'minuman',
                 'price' => 60,
-                'recipe' => '18gr Kopi Sunda, 150ml Air Panas',
                 'hpp' => 25,
                 'margin' => 35,
             ],
@@ -33,7 +31,6 @@ class MenuSeeder extends Seeder
                 'description' => 'Kopi tubruk kental khas Sumatera Utara',
                 'category' => 'minuman',
                 'price' => 20,
-                'recipe' => '15gr Kopi Mandailing, 120ml Air Panas',
                 'hpp' => 8,
                 'margin' => 12,
             ],
@@ -42,7 +39,6 @@ class MenuSeeder extends Seeder
                 'description' => 'Kopi Kintamani dengan sentuhan citrus segar',
                 'category' => 'minuman',
                 'price' => 90,
-                'recipe' => '20gr Kopi Kintamani, 180ml Air V60',
                 'hpp' => 40,
                 'margin' => 50,
             ],
@@ -51,7 +47,6 @@ class MenuSeeder extends Seeder
                 'description' => 'Mie goreng rempah pedas gurih',
                 'category' => 'snack',
                 'price' => 25,
-                'recipe' => '1 Porsi Mie, Bumbu Rempah, Telur',
                 'hpp' => 10,
                 'margin' => 15,
             ],
@@ -60,14 +55,16 @@ class MenuSeeder extends Seeder
                 'description' => 'Aci gulung gurih renyah hangat',
                 'category' => 'snack',
                 'price' => 10,
-                'recipe' => '50gr Tepung Tapioka, Telur Kocok, Bumbu Tabur',
                 'hpp' => 4,
                 'margin' => 6,
             ],
         ];
 
         foreach ($menus as $menu) {
-            Menu::create($menu);
+            Menu::updateOrCreate(
+                ['name' => $menu['name']],
+                $menu,
+            );
         }
     }
 }

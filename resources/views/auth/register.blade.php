@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="id">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -17,7 +17,7 @@
                     <div class="alert-error">
                         <ul>
                             @foreach ($errors->all() as $error)
-                                <li>{{ $errors }}</li>
+                                <li>{{ $error }}</li>
                             @endforeach
                         </ul>
                     </div>
@@ -38,12 +38,12 @@
 
                 <div class ="auth-form-group">
                     <label for="password" class="auth-form-label">Password</label>
-                    <input type="password" id="password" name="password" value="{{ old('password') }}" placeholder="Masukan Password Anda" required class="auth-form-input">
+                    <input type="password" id="password" name="password" placeholder="Masukan Password Anda" required class="auth-form-input">
                 </div>
                 
                 <div class ="auth-form-group">
                     <label for="password_confirmation" class="auth-form-label">Konfirmasi Password</label>
-                    <input type="password" id="password_confirmation" name="password_confirmation" value="{{ old('password') }}" placeholder="Masukan Password Anda" required class="auth-form-input">
+                    <input type="password" id="password_confirmation" name="password_confirmation" placeholder="Ulangi Password Anda" required class="auth-form-input">
                 </div>  
 
                 <div class="auth-form-actions">

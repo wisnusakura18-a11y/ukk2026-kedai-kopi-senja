@@ -4,42 +4,53 @@ namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
 use App\Models\User;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\View\View;
 
 class RegisterController extends Controller
 {
-    public function create()
+    public function create(): View
     {
-        return view('auth.register');
+        return view('auth.register', ['role' => 'kasir']);
     }
 
-    public function register(Request $request)
+    public function createManager(): View
+    {
+        return view('auth.register', ['role' => 'manager']);
+    }
+
+    public function register(Request $request): RedirectResponse
+    {
+        return $this->createAccount($request, 'kasir');
+    }
+
+    public function registerManager(Request $request): RedirectResponse
+    {
+        return $this->createAccount($request, 'manager');
+    }
+
+    private function createAccount(Request $request, string $role): RedirectResponse
     {
         $validated = $request->validate([
-            'username' => ['required', 'string', 'max:255', 'unique:users,name'],
-            'email' => ['required', 'string', 'email', 'unique:users'],
-            'password' => ['required', 'string', 'confirmed'],
-
-        ], [
-            'username.required' => 'username wajib diisi',
-            'username.unique' => 'user sudah digunakan',
-            'email.required' => 'email wajib diisi',
-            'email.email' => 'email wajib menggunakan @',
-            'email.unique' => 'email sudah terdaftar',
-            'password.required' => 'password wajib diisi',
-            'password.confirmed' => 'password tidak cocok',
+            'username' => ['required', 'string', 'max:255'],
+            'email' => ['required', 'email', 'unique:users,email'],
+            'password' => ['required', 'string', 'min:6', 'confirmed'],
         ]);
 
         $user = User::create([
             'username' => $validated['username'],
             'email' => $validated['email'],
+            'role' => $role,
             'password' => Hash::make($validated['password']),
         ]);
 
         Auth::login($user);
 
-        return redirect()->intended('/dashboard')->with('success', 'selamat datang di kedai kopi senja');
+        return $role === 'manager'
+            ? redirect('/manager')
+            : redirect()->route('kasir.dashboard');
     }
 }

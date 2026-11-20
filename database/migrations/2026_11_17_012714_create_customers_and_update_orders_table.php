@@ -10,7 +10,7 @@ return new class extends Migration
     public function up(): void
     {
         // 1. Buat tabel khusus Pelanggan APK (jika belum terbuat saat gagal tadi)
-        if (!Schema::hasTable('customers')) {
+        if (! Schema::hasTable('customers')) {
             Schema::create('customers', function (Blueprint $table) {
                 $table->id();
                 $table->string('name');
@@ -32,13 +32,13 @@ return new class extends Migration
         });
 
         // 4. Tambahkan kolom customer_id pada tabel orders
-        if (!Schema::hasColumn('orders', 'customer_id')) {
+        if (! Schema::hasColumn('orders', 'customer_id')) {
             Schema::table('orders', function (Blueprint $table) {
                 $table->foreignId('customer_id')
-                      ->nullable()
-                      ->after('user_id')
-                      ->constrained('customers')
-                      ->nullOnDelete();
+                    ->nullable()
+                    ->after('user_id')
+                    ->constrained('customers')
+                    ->nullOnDelete();
             });
         }
     }

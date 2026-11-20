@@ -15,7 +15,7 @@ class UserAndCustomerSeeder extends Seeder
             ['email' => 'manager@senja.com'],
             [
                 'username' => 'Budi Santoso',
-                'role'     => 'manager',
+                'role' => 'manager',
                 'password' => Hash::make('manager123'),
             ]
         );
@@ -24,7 +24,7 @@ class UserAndCustomerSeeder extends Seeder
             ['email' => 'kasir@senja.com'],
             [
                 'username' => 'Sri Singsih',
-                'role'     => 'kasir',
+                'role' => 'kasir',
                 'password' => Hash::make('kasir123'),
             ]
         );
@@ -32,8 +32,8 @@ class UserAndCustomerSeeder extends Seeder
         Customer::updateOrCreate(
             ['phone' => '081234567890'],
             [
-                'name'                 => 'Bayu Kecelup',
-                'password'             => Hash::make('pelanggan123'),
+                'name' => 'Bayu Kecelup',
+                'password' => Hash::make('pelanggan123'),
                 'must_change_password' => false,
             ]
         );
@@ -41,8 +41,8 @@ class UserAndCustomerSeeder extends Seeder
         Customer::updateOrCreate(
             ['phone' => '089876543210'],
             [
-                'name'                 => 'Rini Azkiya',
-                'password'             => Hash::make('pelanggan123'),
+                'name' => 'Rini Azkiya',
+                'password' => Hash::make('pelanggan123'),
                 'must_change_password' => false,
             ]
         );

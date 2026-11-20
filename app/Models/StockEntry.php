@@ -37,10 +37,9 @@ class StockEntry extends Model
 
         static::created(function (StockEntry $entry): void {
             DB::transaction(function () use ($entry): void {
-                $ingredient = Ingredient::lockForUpdate()->find($entry->ingredient_id);
-                if (! $ingredient) {
-                    return;
-                }
+                $ingredient = Ingredient::query()
+                    ->lockForUpdate()
+                    ->findOrFail($entry->ingredient_id);
 
                 $ingredient->stock = (float) $ingredient->stock + (float) $entry->quantity;
 

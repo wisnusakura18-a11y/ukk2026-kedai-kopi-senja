@@ -10,42 +10,7 @@
 <body>
     <div class="layout-wrapper">
         
-        <!-- ==================== SIDEBAR KIRI ==================== -->
-        <div class="sidebar">
-            <div class="sidebar-top">
-                <div class="brand-header">
-                    <img src="{{ asset('kedaikopisenja.png') }}" alt="Logo Kedai" class="brand-logo">
-                </div>
-
-                <div class="cashier-card">
-                    <div class="cashier-name">{{ Auth::user()->username}}</div>
-                    <div class="cashier-role">Cassier of Kedai Kopi Senja</div>
-                </div>
-
-                <nav class="sidebar-nav">
-                    <a href="{{ route('kasir.dashboard') }}" class="nav-item">Daftar Menu Kafe</a>
-                    <a href="{{ route('kasir.pesanan') }}" class="nav-item active">Daftar Pesanan</a>
-                    <a href="{{ route('kasir.reset-password') }}" class="nav-item">Reset Password Pelanggan</a>
-                </nav>
-            </div>
-
-            <div class="sidebar-footer">
-                <a href="{{ route('kasir.password.edit') }}" class="change-pass">
-                    Ganti Password
-                </a>
-                <form action="{{ route('logout') }}" method="POST">
-                    @csrf
-                    <button type="submit" class="btn-logout">
-                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                            <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
-                            <polyline points="16 17 21 12 16 7"></polyline>
-                            <line x1="21" y1="12" x2="9" y2="12"></line>
-                        </svg>
-                        LOGOUT
-                    </button>
-                </form>
-            </div>
-        </div>
+        @include('kasir.partials.sidebar')
 
         <!-- ==================== KONTEN UTAMA ==================== -->
         <main class="main-content">
@@ -163,37 +128,6 @@
 
     </div>
 
-    <!-- Script Filter Status & Pencarian -->
-    <script>
-        const filterTabs = document.querySelectorAll('.filter-tab');
-        const searchInput = document.getElementById('searchOrderInput');
-        const orderCards = document.querySelectorAll('.order-card');
-        let currentFilter = 'semua';
-
-        function applyFilters() {
-            const keyword = searchInput.value.toLowerCase();
-
-            orderCards.forEach(card => {
-                const status = card.getAttribute('data-status');
-                const searchData = card.getAttribute('data-search');
-
-                const matchesStatus = (currentFilter === 'semua') || (status === currentFilter);
-                const matchesSearch = searchData.includes(keyword);
-
-                card.style.display = (matchesStatus && matchesSearch) ? 'flex' : 'none';
-            });
-        }
-
-        filterTabs.forEach(tab => {
-            tab.addEventListener('click', function () {
-                filterTabs.forEach(t => t.classList.remove('active'));
-                this.classList.add('active');
-                currentFilter = this.getAttribute('data-filter');
-                applyFilters();
-            });
-        });
-
-        searchInput.addEventListener('input', applyFilters);
-    </script>
+    <script src="{{ asset('js/pesanan.js') }}" defer></script>
 </body>
 </html>

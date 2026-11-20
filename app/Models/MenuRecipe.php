@@ -17,6 +17,16 @@ class MenuRecipe extends Model
         'quantity' => 'decimal:2',
     ];
 
+    protected static function booted(): void
+    {
+        $syncMenu = function (MenuRecipe $recipe): void {
+            $recipe->menu?->syncCostAndMargin();
+        };
+
+        static::saved($syncMenu);
+        static::deleted($syncMenu);
+    }
+
     public function menu(): BelongsTo
     {
         return $this->belongsTo(Menu::class);
