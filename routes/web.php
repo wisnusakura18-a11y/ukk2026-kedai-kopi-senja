@@ -15,17 +15,14 @@ Route::post('/logout', [LoginController::class, 'destroy'])->name('logout');
 
 Route::get('/register', [RegisterController::class, 'create'])->name('register');
 Route::post('/register', [RegisterController::class, 'register'])->name('register.post');
-Route::get('/register/manager', [RegisterController::class, 'createManager'])->name('register.manager');
-Route::post('/register/manager', [RegisterController::class, 'registerManager'])->name('register.manager.post');
 
 Route::middleware('auth')
+    ->middleware('role:kasir')
     ->prefix('kasir')
     ->name('kasir.')
     ->group(function (): void {
         Route::controller(KasirController::class)->group(function (): void {
             Route::get('/dashboard', 'index')->name('dashboard');
-            Route::get('/laporan', 'salesReport')->name('laporan');
-
             Route::get('/pesanan', 'listOrders')->name('pesanan');
             Route::post('/pesanan', 'storeOrder')->name('pesanan.store');
             Route::get('/pesanan/{id}/struk', 'receipt')->name('pesanan.struk');

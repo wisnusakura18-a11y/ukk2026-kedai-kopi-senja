@@ -6,9 +6,13 @@ use App\Support\IngredientUnitConverter;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Str;
+use Illuminate\Validation\ValidationException;
 
 class Ingredient extends Model
 {
+    protected $hidden = ['name_key'];
+
     protected $fillable = [
         'kode',
         'name',
@@ -18,6 +22,30 @@ class Ingredient extends Model
         'harga_bahan_terakhir',
         'harga_diperbarui_pada',
     ];
+
+    protected static function booted(): void
+    {
+        static::saving(function (Ingredient $ingredient): void {
+            $ingredient->name = trim((string) $ingredient->name);
+            $nameKey = hash('sha256', Str::lower($ingredient->name));
+
+            $duplicate = static::query()
+                ->where('name_key', $nameKey)
+                ->when(
+                    $ingredient->exists,
+                    fn (Builder $query) => $query->where('id', '!=', $ingredient->getKey()),
+                )
+                ->exists();
+
+            if ($duplicate) {
+                throw ValidationException::withMessages([
+                    'name' => 'Nama bahan sudah digunakan. Kapitalisasi dan spasi di awal/akhir diabaikan.',
+                ]);
+            }
+
+            $ingredient->name_key = $nameKey;
+        });
+    }
 
     protected $casts = [
         'stock' => 'decimal:6',

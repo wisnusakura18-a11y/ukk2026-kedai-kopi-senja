@@ -8,11 +8,20 @@ use App\Models\Order;
 use App\Models\OrderDetail;
 use BackedEnum;
 use Filament\Pages\Page;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
 
 class LaporanPenjualan extends Page
 {
+    public string $startDate = '';
+
+    public string $endDate = '';
+
+    public string $appliedStartDate = '';
+
+    public string $appliedEndDate = '';
+
     protected static string|BackedEnum|null $navigationIcon = 'heroicon-o-chart-bar';
 
     protected static ?string $navigationLabel = 'Laporan Penjualan';
@@ -21,13 +30,34 @@ class LaporanPenjualan extends Page
 
     protected string $view = 'filament.pages.laporan-penjualan';
 
+    public function mount(): void
+    {
+        $this->startDate = now()->startOfMonth()->toDateString();
+        $this->endDate = now()->toDateString();
+        $this->appliedStartDate = $this->startDate;
+        $this->appliedEndDate = $this->endDate;
+    }
+
+    public function applyDateFilter(): void
+    {
+        $dates = $this->validate([
+            'startDate' => ['required', 'date_format:Y-m-d'],
+            'endDate' => ['required', 'date_format:Y-m-d', 'after_or_equal:startDate'],
+        ]);
+
+        $this->appliedStartDate = $dates['startDate'];
+        $this->appliedEndDate = $dates['endDate'];
+    }
+
     public function getLaporanMenus(): Collection
     {
         $salesByMenu = OrderDetail::query()
             ->select('menu_id')
             ->selectRaw('SUM(quantity) as qty_sold')
             ->selectRaw('SUM(quantity * price) as revenue')
-            ->whereHas('order', fn ($query) => $query->where('status', '!=', 'dibatalkan'))
+            ->whereHas('order', fn (Builder $query) => $this->constrainOrdersToPeriod(
+                $query->where('status', '!=', 'dibatalkan'),
+            ))
             ->groupBy('menu_id')
             ->get()
             ->keyBy('menu_id');
@@ -48,7 +78,7 @@ class LaporanPenjualan extends Page
 
     public function getRiwayatPesanan(): LengthAwarePaginator
     {
-        return Order::query()
+        return $this->constrainOrdersToPeriod(Order::query())
             ->with(['details.menu', 'user'])
             ->latest()
             ->paginate(15);
@@ -72,5 +102,12 @@ class LaporanPenjualan extends Page
     public function getLowStockIngredients(): Collection
     {
         return Ingredient::query()->lowStock()->get();
+    }
+
+    private function constrainOrdersToPeriod(Builder $query): Builder
+    {
+        return $query
+            ->whereDate('created_at', '>=', $this->appliedStartDate)
+            ->whereDate('created_at', '<=', $this->appliedEndDate);
     }
 }

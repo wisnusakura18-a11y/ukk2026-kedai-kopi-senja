@@ -28,7 +28,6 @@ class ManagerPanelProvider extends PanelProvider
             ->id('manager')
             ->path('manager')
             ->login()
-            ->registration() // Biarkan kosong/bawaan asli
             ->profile()      // (Opsional jika ingin pakai profil bawaan)
             ->colors([
                 'primary' => Color::Amber,

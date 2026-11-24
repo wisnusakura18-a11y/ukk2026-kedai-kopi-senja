@@ -23,7 +23,7 @@
                     </div>
                 @endif
 
-            <form method="POST" action="{{ ($role ?? 'kasir') === 'manager' ? route('register.manager.post') : route('register.post') }}" class="auth-form">
+            <form method="POST" action="{{ route('register.post') }}" class="auth-form">
                 @csrf
 
                 <div class ="auth-form-group">

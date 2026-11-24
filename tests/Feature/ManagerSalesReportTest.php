@@ -9,6 +9,7 @@ use App\Models\Order;
 use App\Models\OrderDetail;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Livewire\Livewire;
 use Tests\TestCase;
 
 class ManagerSalesReportTest extends TestCase
@@ -74,6 +75,74 @@ class ManagerSalesReportTest extends TestCase
             ->assertSee('Rp 200')
             ->assertSee('Rp 40')
             ->assertSee('Rp 60');
+    }
+
+    public function test_manager_report_filters_sales_and_order_history_by_date_period(): void
+    {
+        $manager = User::create([
+            'username' => 'manager',
+            'email' => 'manager@example.test',
+            'role' => 'manager',
+            'password' => 'password',
+        ]);
+        $menu = Menu::create([
+            'name' => 'Menu Periode',
+            'category' => 'minuman',
+            'price' => 100,
+            'is_active' => true,
+        ]);
+
+        $includedOrder = $this->createOrder($manager, 'ORD-PERIODE', 'selesai', 200);
+        $includedOrder->forceFill([
+            'created_at' => now()->startOfMonth()->addDays(2),
+            'updated_at' => now()->startOfMonth()->addDays(2),
+        ])->save();
+        OrderDetail::create([
+            'order_id' => $includedOrder->id,
+            'menu_id' => $menu->id,
+            'quantity' => 2,
+            'price' => 100,
+        ]);
+
+        $excludedOrder = $this->createOrder($manager, 'ORD-LUAR-PERIODE', 'selesai', 300);
+        $excludedOrder->forceFill([
+            'created_at' => now()->subMonth()->startOfMonth(),
+            'updated_at' => now()->subMonth()->startOfMonth(),
+        ])->save();
+        OrderDetail::create([
+            'order_id' => $excludedOrder->id,
+            'menu_id' => $menu->id,
+            'quantity' => 3,
+            'price' => 100,
+        ]);
+
+        $component = Livewire::actingAs($manager)
+            ->test(\App\Filament\Pages\LaporanPenjualan::class)
+            ->set('startDate', now()->startOfMonth()->toDateString())
+            ->set('endDate', now()->endOfMonth()->toDateString())
+            ->call('applyDateFilter')
+            ->assertHasNoErrors()
+            ->assertSee('ORD-PERIODE')
+            ->assertDontSee('ORD-LUAR-PERIODE');
+
+        $this->assertSame(2, $component->instance()->getLaporanMenus()->first()['qty_sold']);
+    }
+
+    public function test_report_rejects_an_end_date_before_the_start_date(): void
+    {
+        $manager = User::create([
+            'username' => 'manager',
+            'email' => 'manager@example.test',
+            'role' => 'manager',
+            'password' => 'password',
+        ]);
+
+        Livewire::actingAs($manager)
+            ->test(\App\Filament\Pages\LaporanPenjualan::class)
+            ->set('startDate', '2026-11-24')
+            ->set('endDate', '2026-11-23')
+            ->call('applyDateFilter')
+            ->assertHasErrors(['endDate']);
     }
 
     private function createOrder(User $manager, string $code, string $status, int $total): Order

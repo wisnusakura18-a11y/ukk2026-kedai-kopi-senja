@@ -6,7 +6,6 @@ use App\Models\Menu;
 use App\Models\MenuRecipe;
 use App\Models\Order;
 use App\Services\OrderService;
-use App\Services\SalesReportService;
 use App\Support\IngredientUnitConverter;
 use DomainException;
 use Illuminate\Http\JsonResponse;
@@ -103,10 +102,6 @@ class KasirController extends Controller
             'status' => ['required', 'in:pending,diproses,selesai'],
         ]);
 
-        if (Auth::user()->role !== 'kasir') {
-            return back()->with('error', 'Hanya kasir yang dapat mengubah status pesanan.');
-        }
-
         $order = Order::findOrFail($id);
         $allowedTransitions = [
             'pending' => 'diproses',
@@ -124,10 +119,6 @@ class KasirController extends Controller
 
     public function cancelOrder(int $id, OrderService $orders): RedirectResponse
     {
-        if (Auth::user()->role !== 'kasir') {
-            return back()->with('error', 'Hanya kasir yang dapat membatalkan pesanan.');
-        }
-
         try {
             $order = $orders->cancel($id);
         } catch (DomainException $exception) {
@@ -138,12 +129,5 @@ class KasirController extends Controller
             'success',
             "Pesanan {$order->order_code} dibatalkan dan stok bahan dikembalikan.",
         );
-    }
-
-    public function salesReport(SalesReportService $reports): View
-    {
-        return view('kasir.laporan', [
-            'rows' => $reports->perMenu(),
-        ]);
     }
 }

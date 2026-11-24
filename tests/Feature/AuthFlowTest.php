@@ -25,19 +25,10 @@ class AuthFlowTest extends TestCase
         ]);
     }
 
-    public function test_manager_registration_creates_a_manager_account(): void
+    public function test_manager_registration_is_not_public(): void
     {
-        $this->post(route('register.manager.post'), [
-            'username' => 'Manager Tes',
-            'email' => 'manager@example.test',
-            'password' => 'password123',
-            'password_confirmation' => 'password123',
-        ])
-            ->assertRedirect('/manager');
-
-        $this->assertDatabaseHas('users', [
-            'email' => 'manager@example.test',
-            'role' => 'manager',
-        ]);
+        $this->get('/register/manager')->assertNotFound();
+        $this->post('/register/manager')->assertNotFound();
+        $this->get('/manager/register')->assertNotFound();
     }
 }

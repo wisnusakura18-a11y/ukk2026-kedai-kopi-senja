@@ -106,7 +106,7 @@ class OrderService
 
             $subtotal = round($subtotal, 2);
             $serviceFee = round($subtotal * self::SERVICE_FEE_RATE, 2);
-            $tax = round($subtotal * self::TAX_RATE, 2);
+            $tax = round(($subtotal + $serviceFee) * self::TAX_RATE, 2);
 
             $order = Order::create([
                 'order_code' => $data['order_code'],

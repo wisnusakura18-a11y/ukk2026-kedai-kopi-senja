@@ -18,6 +18,7 @@ class IngredientForm
                     ->required(),
                 TextInput::make('name')
                     ->required()
+                    ->helperText('Nama dianggap sama tanpa membedakan kapitalisasi atau spasi di awal/akhir.')
                     ->unique(ignoreRecord: true),
                 Select::make('unit')
                     ->options([

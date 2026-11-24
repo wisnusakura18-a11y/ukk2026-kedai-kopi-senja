@@ -14,25 +14,10 @@ class RegisterController extends Controller
 {
     public function create(): View
     {
-        return view('auth.register', ['role' => 'kasir']);
-    }
-
-    public function createManager(): View
-    {
-        return view('auth.register', ['role' => 'manager']);
+        return view('auth.register');
     }
 
     public function register(Request $request): RedirectResponse
-    {
-        return $this->createAccount($request, 'kasir');
-    }
-
-    public function registerManager(Request $request): RedirectResponse
-    {
-        return $this->createAccount($request, 'manager');
-    }
-
-    private function createAccount(Request $request, string $role): RedirectResponse
     {
         $validated = $request->validate([
             'username' => ['required', 'string', 'max:255'],
@@ -43,14 +28,12 @@ class RegisterController extends Controller
         $user = User::create([
             'username' => $validated['username'],
             'email' => $validated['email'],
-            'role' => $role,
+            'role' => 'kasir',
             'password' => Hash::make($validated['password']),
         ]);
 
         Auth::login($user);
 
-        return $role === 'manager'
-            ? redirect('/manager')
-            : redirect()->route('kasir.dashboard');
+        return redirect()->route('kasir.dashboard');
     }
 }

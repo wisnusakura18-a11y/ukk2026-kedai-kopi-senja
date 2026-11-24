@@ -33,13 +33,12 @@ class OrderWorkflowTest extends TestCase
         foreach ([
             'kasir.dashboard',
             'kasir.pesanan',
-            'kasir.laporan',
             'kasir.reset-password',
             'kasir.password.edit',
         ] as $route) {
             $this->get(route($route))
                 ->assertOk()
-                ->assertSee('Laporan Penjualan');
+                ->assertSee('LOGOUT');
         }
     }
 
@@ -63,13 +62,8 @@ class OrderWorkflowTest extends TestCase
         $this->assertSame('90.000000', $ingredient->fresh()->stock);
         $this->assertSame('200.00', $order->subtotal);
         $this->assertSame('10.00', $order->service_fee);
-        $this->assertSame('20.00', $order->tax);
-
-        $this->actingAs($cashier)
-            ->get(route('kasir.laporan'))
-            ->assertOk()
-            ->assertSee('Menu Tes')
-            ->assertSee('Rp 200');
+        $this->assertSame('21.00', $order->tax);
+        $this->assertSame('231.00', $order->total_amount);
 
         $this->actingAs($cashier)
             ->patch(route('kasir.pesanan.batal', $order->id))
@@ -77,6 +71,42 @@ class OrderWorkflowTest extends TestCase
 
         $this->assertSame('100.000000', $ingredient->fresh()->stock);
         $this->assertSame('dibatalkan', $order->fresh()->status);
+    }
+
+    public function test_receipt_uses_correct_tax_order_and_keeps_original_menu_price(): void
+    {
+        $cashier = $this->createCashier();
+        [$menu] = $this->createMenuWithIngredient(stock: 100, recipeQuantity: 1);
+        $menu->update(['price' => 100000]);
+
+        $this->actingAs($cashier)
+            ->postJson(route('kasir.pesanan.store'), [
+                'order_code' => '#RSJ-456-DEF',
+                'table_number' => 2,
+                'customer_name' => 'Pelanggan',
+                'payment_method' => 'tunai',
+                'items' => [['id' => $menu->id, 'qty' => 1]],
+            ])
+            ->assertOk()
+            ->assertJsonPath('success', true);
+
+        $order = Order::query()->with('details')->firstOrFail();
+        $this->assertSame('100000.00', $order->subtotal);
+        $this->assertSame('5000.00', $order->service_fee);
+        $this->assertSame('10500.00', $order->tax);
+        $this->assertSame('115500.00', $order->total_amount);
+        $this->assertSame(100000.0, (float) $order->details->first()->price);
+
+        $menu->update(['price' => 150000]);
+
+        $this->actingAs($cashier)
+            ->get(route('kasir.pesanan.struk', $order->id))
+            ->assertOk()
+            ->assertSee('@ Rp 100.000')
+            ->assertSee('Rp 5.000')
+            ->assertSee('Rp 10.500')
+            ->assertSee('Rp 115.500')
+            ->assertDontSee('Rp 150.000');
     }
 
     public function test_imported_recipe_in_grams_uses_kilogram_stock_correctly(): void

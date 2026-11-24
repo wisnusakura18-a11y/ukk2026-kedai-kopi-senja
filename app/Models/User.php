@@ -36,9 +36,6 @@ class User extends Authenticatable implements FilamentUser, HasName
         ];
     }
 
-    /**
-     * Otomatis set role = 'manager' jika daftar via /manager/register
-     */
     protected static function booted(): void
     {
         static::creating(function (User $user) {

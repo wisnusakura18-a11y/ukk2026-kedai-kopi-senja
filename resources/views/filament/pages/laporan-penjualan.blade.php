@@ -70,12 +70,62 @@
             padding: 1.5rem !important;
             opacity: 0.7;
         }
+        .ks-filter-row {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: end;
+            gap: 1rem;
+        }
+        .ks-filter-field {
+            display: flex;
+            flex-direction: column;
+            gap: 0.35rem;
+            min-width: 12rem;
+        }
+        .ks-filter-field input {
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 0.5rem;
+            padding: 0.55rem 0.75rem;
+            color: inherit;
+            background: rgba(255, 255, 255, 0.04);
+        }
+        .ks-filter-button {
+            border: 0;
+            border-radius: 0.5rem;
+            padding: 0.6rem 1rem;
+            color: #fff;
+            background: #b45309;
+            font-weight: 600;
+            cursor: pointer;
+        }
     </style>
 
     <div class="ks-wrap">
         <div class="ks-card">
+            <form wire:submit="applyDateFilter">
+                <div class="ks-filter-row">
+                    <label class="ks-filter-field">
+                        <span>Dari tanggal</span>
+                        <input type="date" wire:model="startDate" required>
+                        @error('startDate')
+                            <span role="alert">{{ $message }}</span>
+                        @enderror
+                    </label>
+                    <label class="ks-filter-field">
+                        <span>Sampai tanggal</span>
+                        <input type="date" wire:model="endDate" required>
+                        @error('endDate')
+                            <span role="alert">{{ $message }}</span>
+                        @enderror
+                    </label>
+                    <button class="ks-filter-button" type="submit">Terapkan Periode</button>
+                </div>
+            </form>
+        </div>
+
+        <div class="ks-card">
             <h2 class="ks-title">Laporan Penjualan per Menu</h2>
-            <p class="ks-desc">Jumlah terjual dan pendapatan setiap menu. Pesanan yang dibatalkan tidak dihitung.</p>
+            <p class="ks-desc">Periode {{ $this->appliedStartDate }} sampai {{ $this->appliedEndDate }}. Pesanan yang dibatalkan tidak dihitung.</p>
 
             <table class="ks-table">
                 <thead>
@@ -105,7 +155,7 @@
 
         <div class="ks-card">
             <h2 class="ks-title">Riwayat Pesanan</h2>
-            <p class="ks-desc">Daftar pesanan terbaru, termasuk pesanan yang dibatalkan.</p>
+            <p class="ks-desc">Daftar pesanan pada periode terpilih, termasuk pesanan yang dibatalkan.</p>
             @php($orders = $this->getRiwayatPesanan())
 
             <table class="ks-table">

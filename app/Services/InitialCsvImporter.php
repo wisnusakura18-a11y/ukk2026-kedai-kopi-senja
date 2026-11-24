@@ -95,25 +95,16 @@ class InitialCsvImporter
                 }
 
                 $stock = $this->parseNumber($row['stok_awal'] ?? $row['stock'] ?? $row['stok'] ?? 0);
-                $minStock = $this->parseNumber($row['batas_minimum'] ?? $row['min_stock'] ?? $row['minimum_stock'] ?? 0);
                 $lastPrice = $this->parseNumber($row['harga_per_satuan'] ?? $row['harga_bahan_terakhir'] ?? $row['harga'] ?? 0);
 
-                $createData = [
+                Ingredient::create([
                     'kode' => $code,
                     'name' => $name,
                     'unit' => $normalizedUnit,
                     'stock' => $stock,
+                    'minimum_stock' => 0,
                     'harga_bahan_terakhir' => $lastPrice,
-                ];
-
-                $model = new Ingredient;
-                if ($model->isFillable('minimum_stock')) {
-                    $createData['minimum_stock'] = $minStock;
-                } elseif ($model->isFillable('min_stock')) {
-                    $createData['min_stock'] = $minStock;
-                }
-
-                Ingredient::create($createData);
+                ]);
 
                 $seenCodes[strtolower($code)] = true;
                 $seenNames[$lowerName] = true;
