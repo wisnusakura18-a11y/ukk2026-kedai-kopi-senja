@@ -2,6 +2,15 @@ const cart = [];
 const cartPanel = document.querySelector('.cart-panel');
 const cartItemsContainer = document.getElementById('cartItemsContainer');
 const submitOrderButton = document.getElementById('btnSubmitOrder');
+const rupiahFormatter = new Intl.NumberFormat('id-ID', {
+    style: 'currency',
+    currency: 'IDR',
+    maximumFractionDigits: 0,
+});
+
+function formatRupiah(amount) {
+    return rupiahFormatter.format(amount);
+}
 
 function escapeHtml(value) {
     return String(value).replace(/[&<>"']/g, (character) => ({
@@ -29,11 +38,11 @@ function renderCart() {
             <div class="cart-item">
                 <div class="item-details">
                     <span class="item-name">${escapeHtml(item.name.toUpperCase())}</span>
-                    <span class="item-qty">${item.qty} × $${item.price}</span>
+                    <span class="item-qty">${item.qty} × ${formatRupiah(item.price)}</span>
                     ${item.note ? `<span class="item-note">Catatan: ${escapeHtml(item.note)}</span>` : ''}
                 </div>
                 <button type="button" class="item-total" data-remove-item="${index}" title="Kurangi jumlah">
-                    $${itemTotal}
+                    ${formatRupiah(itemTotal)}
                 </button>
             </div>
         `;
@@ -46,10 +55,10 @@ function updateSummary(subtotal) {
     const serviceFee = Math.round(subtotal * 0.05);
     const tax = Math.round(subtotal * 0.10);
 
-    document.getElementById('subtotalDisplay').textContent = `$${subtotal}`;
-    document.getElementById('serviceDisplay').textContent = `$${serviceFee}`;
-    document.getElementById('taxDisplay').textContent = `$${tax}`;
-    document.getElementById('totalDisplay').textContent = `$${subtotal + serviceFee + tax}`;
+    document.getElementById('subtotalDisplay').textContent = formatRupiah(subtotal);
+    document.getElementById('serviceDisplay').textContent = formatRupiah(serviceFee);
+    document.getElementById('taxDisplay').textContent = formatRupiah(tax);
+    document.getElementById('totalDisplay').textContent = formatRupiah(subtotal + serviceFee + tax);
 }
 
 function addToCart(id, name, price) {

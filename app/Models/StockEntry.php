@@ -18,7 +18,7 @@ class StockEntry extends Model
     ];
 
     protected $casts = [
-        'quantity' => 'decimal:2',
+        'quantity' => 'decimal:6',
         'unit_price' => 'decimal:2',
         'entry_date' => 'datetime',
     ];
@@ -45,6 +45,7 @@ class StockEntry extends Model
 
                 if (! is_null($entry->unit_price) && (float) $entry->unit_price > 0) {
                     $ingredient->harga_bahan_terakhir = (float) $entry->unit_price;
+                    $ingredient->harga_diperbarui_pada = $entry->entry_date->toDateString();
                 }
 
                 $ingredient->save();

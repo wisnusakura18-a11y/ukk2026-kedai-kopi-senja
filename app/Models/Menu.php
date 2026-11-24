@@ -2,12 +2,14 @@
 
 namespace App\Models;
 
+use App\Support\IngredientUnitConverter;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Menu extends Model
 {
     protected $fillable = [
+        'kode',
         'name',
         'category',
         'description',
@@ -45,8 +47,12 @@ class Menu extends Model
 
         foreach ($this->recipes as $recipe) {
             $qty = (float) ($recipe->quantity ?? 0);
-            $unitCost = (float) ($recipe->ingredient?->harga_bahan_terakhir ?? 0);
-            $totalHpp += ($qty * $unitCost);
+            $ingredient = $recipe->ingredient;
+            $unitCost = (float) ($ingredient?->harga_bahan_terakhir ?? 0);
+            $costPerBaseUnit = $ingredient
+                ? $unitCost / IngredientUnitConverter::factor($ingredient->unit)
+                : 0;
+            $totalHpp += $qty * $costPerBaseUnit;
         }
 
         return round($totalHpp, 2);

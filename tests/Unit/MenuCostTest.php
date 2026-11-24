@@ -12,8 +12,8 @@ class MenuCostTest extends TestCase
 {
     public function test_recipe_quantities_determine_menu_cost_and_margin(): void
     {
-        $coffee = new Ingredient(['harga_bahan_terakhir' => 12]);
-        $water = new Ingredient(['harga_bahan_terakhir' => 2]);
+        $coffee = new Ingredient(['unit' => 'g', 'harga_bahan_terakhir' => 12]);
+        $water = new Ingredient(['unit' => 'ml', 'harga_bahan_terakhir' => 2]);
 
         $coffeeRecipe = new MenuRecipe(['quantity' => 3]);
         $coffeeRecipe->setRelation('ingredient', $coffee);

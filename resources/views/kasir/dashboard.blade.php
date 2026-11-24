@@ -53,12 +53,16 @@
                                 <p style="font-size: 0.75rem; color: #b91c1c; margin-top: 4px;">Resep belum diatur</p>
                             @else
                                 @if ($isSoldOut)
-                                    <p style="font-size: 0.75rem; color: #b91c1c; margin-top: 4px;">Stok bahan tidak cukup untuk 1 porsi</p>
+                                    <p style="font-size: 0.75rem; color: #b91c1c; margin-top: 4px;">
+                                        {{ $menu->has_unsupported_unit
+                                            ? 'Satuan bahan tidak didukung'
+                                            : 'Stok bahan tidak cukup untuk 1 porsi' }}
+                                    </p>
                                 @endif
                             @endunless
                         </div>
                         <div class="menu-card-bottom">
-                            <span class="menu-price">${{ number_format($menu->price, 0) }}</span>
+                            <span class="menu-price">Rp {{ number_format($menu->price, 0, ',', '.') }}</span>
                             @if (! $hasRecipe)
                                 <button type="button" class="btn-order" disabled style="opacity: 0.5; cursor: not-allowed;">
                                     TANPA RESEP
@@ -129,19 +133,19 @@
             <div class="cart-summary">
                 <div class="summary-row">
                     <span>Subtotal</span>
-                    <span id="subtotalDisplay">$0</span>
+                    <span id="subtotalDisplay">Rp 0</span>
                 </div>
                 <div class="summary-row">
                     <span>Biaya Service (5%)</span>
-                    <span id="serviceDisplay">$0</span>
+                    <span id="serviceDisplay">Rp 0</span>
                 </div>
                 <div class="summary-row">
                     <span>Pajak (10%)</span>
-                    <span id="taxDisplay">$0</span>
+                    <span id="taxDisplay">Rp 0</span>
                 </div>
                 <div class="summary-total">
                     <span>Total Pembayaran</span>
-                    <span id="totalDisplay">$0</span>
+                    <span id="totalDisplay">Rp 0</span>
                 </div>
             </div>
 

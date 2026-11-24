@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Support\IngredientUnitConverter;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -15,12 +16,14 @@ class Ingredient extends Model
         'stock',
         'minimum_stock',
         'harga_bahan_terakhir',
+        'harga_diperbarui_pada',
     ];
 
     protected $casts = [
-        'stock' => 'decimal:2',
-        'minimum_stock' => 'decimal:2',
+        'stock' => 'decimal:6',
+        'minimum_stock' => 'decimal:6',
         'harga_bahan_terakhir' => 'decimal:2',
+        'harga_diperbarui_pada' => 'date',
     ];
 
     public function recipes(): HasMany
@@ -35,11 +38,24 @@ class Ingredient extends Model
 
     public function isLowStock(): bool
     {
-        return (float) $this->stock <= (float) $this->minimum_stock;
+        return $this->stockInBaseUnit <= (float) $this->minimum_stock;
     }
 
     public function scopeLowStock(Builder $query): Builder
     {
-        return $query->whereColumn('stock', '<=', 'minimum_stock');
+        return $query->whereRaw(
+            'CASE WHEN LOWER(unit) IN (?, ?) THEN stock * 1000 ELSE stock END <= minimum_stock',
+            ['kg', 'liter'],
+        );
+    }
+
+    public function getBaseUnitAttribute(): string
+    {
+        return IngredientUnitConverter::baseUnit($this->unit);
+    }
+
+    public function getStockInBaseUnitAttribute(): float
+    {
+        return IngredientUnitConverter::toBase((float) $this->stock, $this->unit);
     }
 }

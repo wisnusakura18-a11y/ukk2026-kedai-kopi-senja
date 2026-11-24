@@ -6,6 +6,7 @@ use App\Models\Ingredient;
 use Filament\Forms\Components\DateTimePicker;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
+use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Schema;
 
 class StockEntryForm
@@ -23,7 +24,6 @@ class StockEntryForm
                     ->live()
                     ->afterStateUpdated(function ($state, callable $set): void {
                         $ingredient = Ingredient::find($state);
-                        $set('unit_label', $ingredient?->unit ?? '');
 
                         if ($ingredient && ! is_null($ingredient->harga_bahan_terakhir)) {
                             $set('unit_price', $ingredient->harga_bahan_terakhir);
@@ -34,9 +34,9 @@ class StockEntryForm
                     ->label('Jumlah Stok Masuk')
                     ->numeric()
                     ->minValue(0.01)
-                    ->step('0.01')
+                    ->step('0.001')
                     ->required()
-                    ->suffix(fn ($get) => $get('unit_label') ?: Ingredient::find($get('ingredient_id'))?->unit),
+                    ->suffix(fn (Get $get): ?string => Ingredient::find($get('ingredient_id'))?->unit),
 
                 TextInput::make('unit_price')
                     ->label('Harga Satuan Beli')

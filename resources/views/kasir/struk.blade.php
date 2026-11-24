@@ -140,12 +140,12 @@
                 <div class="item-row">
                     <div>
                         <strong>{{ $detail->quantity }}x {{ $detail->menu->name ?? 'Menu' }}</strong>
-                        <span style="font-size: 0.78rem; color: #6e6259;">@ ${{ number_format($unitPrice, 0) }}</span>
+                        <span style="font-size: 0.78rem; color: #6e6259;">@ Rp {{ number_format($unitPrice, 0, ',', '.') }}</span>
                         @if ($detail->note)
                             <span class="item-note">Catatan: {{ $detail->note }}</span>
                         @endif
                     </div>
-                    <span>${{ number_format($lineTotal, 0) }}</span>
+                    <span>Rp {{ number_format($lineTotal, 0, ',', '.') }}</span>
                 </div>
             @endforeach
         </div>
@@ -153,19 +153,19 @@
         <div class="summary-box">
             <div class="summary-row">
                 <span>Subtotal</span>
-                <span>${{ number_format($order->subtotal, 0) }}</span>
+                <span>Rp {{ number_format($order->subtotal, 0, ',', '.') }}</span>
             </div>
             <div class="summary-row">
                 <span>Biaya Service (5%)</span>
-                <span>${{ number_format($order->service_fee, 0) }}</span>
+                <span>Rp {{ number_format($order->service_fee, 0, ',', '.') }}</span>
             </div>
             <div class="summary-row">
                 <span>Pajak (10%)</span>
-                <span>${{ number_format($order->tax, 0) }}</span>
+                <span>Rp {{ number_format($order->tax, 0, ',', '.') }}</span>
             </div>
             <div class="summary-total">
                 <span>Total Pembayaran</span>
-                <span>${{ number_format($order->total_amount, 0) }}</span>
+                <span>Rp {{ number_format($order->total_amount, 0, ',', '.') }}</span>
             </div>
         </div>
 

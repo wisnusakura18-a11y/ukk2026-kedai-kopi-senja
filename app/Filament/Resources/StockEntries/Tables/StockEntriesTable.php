@@ -2,8 +2,6 @@
 
 namespace App\Filament\Resources\StockEntries\Tables;
 
-use Filament\Actions\BulkActionGroup;
-use Filament\Actions\DeleteBulkAction;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
@@ -30,7 +28,7 @@ class StockEntriesTable
 
                 TextColumn::make('quantity')
                     ->label('Jumlah Masuk')
-                    ->numeric(decimalPlaces: 2)
+                    ->numeric(decimalPlaces: 3)
                     ->sortable(),
 
                 TextColumn::make('ingredient.unit')
@@ -58,12 +56,6 @@ class StockEntriesTable
                     ->relationship('ingredient', 'name')
                     ->searchable()
                     ->preload(),
-            ])
-            ->recordActions([])
-            ->toolbarActions([
-                BulkActionGroup::make([
-                    DeleteBulkAction::make(),
-                ]),
             ]);
     }
 }

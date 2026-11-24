@@ -3,12 +3,17 @@
 namespace App\Filament\Resources\Menus\Tables;
 
 use App\Models\Menu;
+use App\Services\InitialCsvImporter;
+use Filament\Actions\Action;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
+use Filament\Forms\Components\FileUpload;
+use Filament\Notifications\Notification;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Columns\ToggleColumn;
 use Filament\Tables\Table;
+use Illuminate\Support\Facades\Storage;
 
 class MenusTable
 {
@@ -56,6 +61,34 @@ class MenusTable
                     ->dateTime()
                     ->sortable()
                     ->toggleable(isToggledHiddenByDefault: true),
+            ])
+            ->headerActions([
+                Action::make('import_menus_csv')
+                    ->label('Impor CSV Menu')
+                    ->icon('heroicon-o-arrow-up-tray')
+                    ->form([
+                        FileUpload::make('csv_file')
+                            ->label('File CSV Menu (menu.csv)')
+                            ->disk('local')
+                            ->directory('temp-imports')
+                            ->rules(['file', 'mimes:csv,txt'])
+                            ->required(),
+                    ])
+                    ->action(function (array $data, InitialCsvImporter $importer): void {
+                        $fullPath = Storage::disk('local')->path($data['csv_file']);
+                        $result = $importer->importMenus($fullPath);
+                        Storage::disk('local')->delete($data['csv_file']);
+
+                        $skippedPreview = empty($result['skipped'])
+                            ? 'Semua baris menu berhasil diimpor.'
+                            : 'Dilewati: '.implode(' | ', array_slice($result['skipped'], 0, 5));
+
+                        Notification::make()
+                            ->title("Impor Menu Selesai: {$result['imported']} menu masuk")
+                            ->body($skippedPreview)
+                            ->success()
+                            ->send();
+                    }),
             ])
             ->recordActions([
                 EditAction::make(),

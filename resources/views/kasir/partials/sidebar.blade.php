@@ -12,7 +12,6 @@
         <nav class="sidebar-nav">
             <a href="{{ route('kasir.dashboard') }}" class="nav-item {{ request()->routeIs('kasir.dashboard') ? 'active' : '' }}">Daftar Menu Kafe</a>
             <a href="{{ route('kasir.pesanan') }}" class="nav-item {{ request()->routeIs('kasir.pesanan') ? 'active' : '' }}">Daftar Pesanan</a>
-            <a href="{{ route('kasir.laporan') }}" class="nav-item {{ request()->routeIs('kasir.laporan') ? 'active' : '' }}">Laporan Penjualan</a>
             <a href="{{ route('kasir.reset-password') }}" class="nav-item {{ request()->routeIs('kasir.reset-password') ? 'active' : '' }}">Reset Password Pelanggan</a>
         </nav>
     </div>

@@ -85,7 +85,7 @@
 
                         <!-- Harga & Tombol Aksi Sesuai Status -->
                         <div class="order-card-bottom">
-                            <span class="order-price">${{ number_format($order->total_amount, 0) }}</span>
+                            <span class="order-price">Rp {{ number_format($order->total_amount, 0, ',', '.') }}</span>
 
                             <div class="action-buttons">
                                 @if ($order->status === 'pending')

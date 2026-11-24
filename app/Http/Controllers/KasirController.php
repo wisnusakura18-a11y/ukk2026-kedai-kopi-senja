@@ -7,6 +7,7 @@ use App\Models\MenuRecipe;
 use App\Models\Order;
 use App\Services\OrderService;
 use App\Services\SalesReportService;
+use App\Support\IngredientUnitConverter;
 use DomainException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
@@ -25,13 +26,27 @@ class KasirController extends Controller
             ->with('recipes.ingredient')
             ->get()
             ->each(function (Menu $menu): void {
-                $menu->setAttribute(
-                    'is_sold_out',
-                    $menu->recipes->contains(
-                        fn (MenuRecipe $recipe): bool => (float) $recipe->ingredient?->stock
-                            < (float) $recipe->quantity
-                    ),
-                );
+                $hasUnsupportedUnit = false;
+                $isSoldOut = $menu->recipes->contains(function (MenuRecipe $recipe) use (&$hasUnsupportedUnit): bool {
+                    $ingredient = $recipe->ingredient;
+                    if (! $ingredient) {
+                        return true;
+                    }
+
+                    if (IngredientUnitConverter::normalize($ingredient->unit) === null) {
+                        $hasUnsupportedUnit = true;
+
+                        return true;
+                    }
+
+                    return IngredientUnitConverter::toBase(
+                        (float) $ingredient->stock,
+                        $ingredient->unit,
+                    ) < (float) $recipe->quantity;
+                });
+
+                $menu->setAttribute('is_sold_out', $isSoldOut);
+                $menu->setAttribute('has_unsupported_unit', $hasUnsupportedUnit);
             });
 
         $orderCode = '#RSJ-'.random_int(100, 999).'-'.Str::upper(Str::random(3));

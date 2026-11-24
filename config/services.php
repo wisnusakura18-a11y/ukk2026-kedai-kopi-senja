@@ -22,6 +22,12 @@ return [
         'key' => env('RESEND_API_KEY'),
     ],
 
+    'supplier' => [
+        'url' => env('SUPPLIER_URL', 'https://ukksmkn1katapang.next-it.co.id/kafe'),
+        'key' => env('SUPPLIER_API_KEY'),
+        'timeout' => (int) env('SUPPLIER_TIMEOUT', 10),
+    ],
+
     'ses' => [
         'key' => env('AWS_ACCESS_KEY_ID'),
         'secret' => env('AWS_SECRET_ACCESS_KEY'),

@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Models\Ingredient;
 use App\Models\Menu;
 use App\Models\Order;
+use App\Support\IngredientUnitConverter;
 use DomainException;
 use Illuminate\Support\Facades\DB;
 
@@ -78,19 +79,28 @@ class OrderService
                     throw new DomainException("Bahan baku ID #{$ingredientId} tidak ditemukan.");
                 }
 
-                if ((float) $ingredient->stock < $requiredQuantity) {
+                $availableQuantity = $this->stockQuantityInBase($ingredient);
+
+                if ($availableQuantity < $requiredQuantity) {
                     throw new DomainException(
                         "Stok bahan \"{$ingredient->name}\" tidak mencukupi "
-                            ."(tersedia: {$ingredient->stock} {$ingredient->unit}, "
-                            ."dibutuhkan: {$requiredQuantity} {$ingredient->unit}).",
+                            ."(tersedia: {$availableQuantity} "
+                            .IngredientUnitConverter::baseUnit($ingredient->unit).', '
+                            ."dibutuhkan: {$requiredQuantity} "
+                            .IngredientUnitConverter::baseUnit($ingredient->unit).').',
                     );
                 }
             }
 
             foreach ($requiredIngredients as $ingredientId => $requiredQuantity) {
                 $ingredient = $ingredients->get($ingredientId);
+                $remainingQuantity = $this->stockQuantityInBase($ingredient) - $requiredQuantity;
+
                 $ingredient->update([
-                    'stock' => round((float) $ingredient->stock - $requiredQuantity, 2),
+                    'stock' => IngredientUnitConverter::fromBase(
+                        $remainingQuantity,
+                        $ingredient->unit,
+                    ),
                 ]);
             }
 
@@ -156,8 +166,13 @@ class OrderService
                     throw new DomainException("Bahan baku ID #{$ingredientId} tidak ditemukan.");
                 }
 
+                $restoredQuantity = $this->stockQuantityInBase($ingredient) + $quantity;
+
                 $ingredient->update([
-                    'stock' => round((float) $ingredient->stock + $quantity, 2),
+                    'stock' => IngredientUnitConverter::fromBase(
+                        $restoredQuantity,
+                        $ingredient->unit,
+                    ),
                 ]);
             }
 
@@ -165,5 +180,19 @@ class OrderService
 
             return $order;
         });
+    }
+
+    private function stockQuantityInBase(Ingredient $ingredient): float
+    {
+        if (IngredientUnitConverter::normalize($ingredient->unit) === null) {
+            throw new DomainException(
+                "Satuan bahan \"{$ingredient->name}\" tidak didukung: {$ingredient->unit}.",
+            );
+        }
+
+        return IngredientUnitConverter::toBase(
+            (float) $ingredient->stock,
+            $ingredient->unit,
+        );
     }
 }
