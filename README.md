@@ -66,8 +66,6 @@ Akun berikut dibuat oleh `UserAndCustomerSeeder`. Ganti password setelah login u
 |---|---|---|---|
 | Manajer | `ManagerSenja@senja.com` | `manager123` | Akun staf web |
 | Kasir | `kasir@senja.com` | `kasir123` | Akun staf web |
-| Pelanggan contoh 1 | `081234567890` | `pelanggan123` | Data Customer hasil seeder; login pelanggan belum tersedia |
-| Pelanggan contoh 2 | `089876543210` | `pelanggan123` | Data Customer hasil seeder; login pelanggan belum tersedia |
 
 Akun pelanggan di atas bukan akun APK yang dapat digunakan saat ini. Jangan memakai kredensial demo pada lingkungan produksi.
 
